@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f4">
+<meta name="theme-color" content="#f7f4f1">
 <title>제주 여행 경험 설문</title>
 <style>
   :root {
     --ink: #10202a;
     --ink-soft: #3b4c57;
     --muted: #7a8a94;
-    --bg: #f3f6f4;
+    --bg: #f7f4f1;
     --teal: #19b3a6;
     --sky: #6ec3ff;
     --orange: #ff8f3d;
@@ -36,9 +36,9 @@
   /* 배경: 흐릿한 색 덩어리 */
   .bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
   .bg i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
-  .bg i:nth-child(1) { width: 340px; height: 340px; background: var(--teal); top: -120px; left: -100px; }
-  .bg i:nth-child(2) { width: 300px; height: 300px; background: var(--orange); bottom: -110px; right: -90px; opacity: .45; }
-  .bg i:nth-child(3) { width: 240px; height: 240px; background: var(--sky); top: 38%; right: -110px; opacity: .4; }
+  .bg i:nth-child(1) { width: 340px; height: 340px; background: var(--orange); top: -120px; left: -100px; opacity: .5; }
+  .bg i:nth-child(2) { width: 300px; height: 300px; background: var(--teal); bottom: -110px; right: -90px; opacity: .4; }
+  .bg i:nth-child(3) { width: 240px; height: 240px; background: var(--peach); top: 38%; right: -110px; opacity: .5; }
 
   .app {
     position: relative; z-index: 1;
@@ -48,10 +48,10 @@
   }
 
   /* 진행 바: 문항마다 한 칸 */
-  .topbar { position: sticky; top: 0; z-index: 5; padding: calc(14px + env(safe-area-inset-top)) 20px 10px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(243, 246, 244, .55); }
+  .topbar { position: sticky; top: 0; z-index: 5; padding: calc(14px + env(safe-area-inset-top)) 20px 10px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(247, 244, 241, .55); }
   .seg { display: flex; gap: 4px; }
   .seg i { flex: 1; height: 5px; border-radius: 99px; background: rgba(16, 32, 42, .1); overflow: hidden; position: relative; }
-  .seg i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--teal), var(--orange)); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+  .seg i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--orange), var(--teal)); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
   .seg i.on::after { transform: scaleX(1); }
   .progress-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: .78rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
   .progress-meta b { color: var(--ink); }
@@ -63,7 +63,7 @@
 
   .qnum {
     font-size: 4.2rem; line-height: 1; font-weight: 800; letter-spacing: -.04em;
-    background: linear-gradient(135deg, var(--teal), var(--orange));
+    background: linear-gradient(135deg, var(--orange), var(--teal));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     margin: 18px 0 2px;
   }
@@ -116,7 +116,7 @@
     position: sticky; bottom: 0; z-index: 5;
     display: flex; gap: 10px;
     padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(243, 246, 244, .95) 55%, rgba(243, 246, 244, 0));
+    background: linear-gradient(to top, rgba(247, 244, 241, .95) 55%, rgba(247, 244, 241, 0));
   }
   .btn {
     font: inherit; font-weight: 800; border: 0; cursor: pointer;
@@ -134,7 +134,7 @@
   .cover { padding-top: calc(36px + env(safe-area-inset-top)); }
   .badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; background: var(--glass); border: 1.5px solid var(--glass-line); font-size: .82rem; font-weight: 700; box-shadow: var(--shadow); }
   .cover h1 { font-size: clamp(2.5rem, 12vw, 3.4rem); line-height: 1.08; font-weight: 800; letter-spacing: -.05em; margin: 22px 0 16px; }
-  .cover h1 em { font-style: normal; background: linear-gradient(120deg, var(--teal), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover h1 em { font-style: normal; background: linear-gradient(120deg, var(--orange), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .cover p { color: var(--ink-soft); margin: 0 0 8px; font-size: 1.02rem; }
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 8px; }
   .fact { background: var(--glass); border: 1.5px solid var(--glass-line); border-radius: 18px; padding: 14px 10px; text-align: center; box-shadow: var(--shadow); }
@@ -144,7 +144,7 @@
   @keyframes float { 50% { transform: translateY(-8px) rotate(6deg); } }
   @media (prefers-reduced-motion: reduce) { .fruit { animation: none; } }
   .thanks { text-align: center; padding-top: 56px; }
-  .check { width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; color: #fff; background: linear-gradient(135deg, var(--teal), var(--orange)); box-shadow: 0 16px 36px rgba(25, 179, 166, .35); }
+  .check { width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; color: #fff; background: linear-gradient(135deg, var(--orange), var(--teal)); box-shadow: 0 16px 36px rgba(255, 143, 61, .35); }
   .thanks h1 { font-size: 1.9rem; letter-spacing: -.04em; margin: 0 0 12px; }
   .thanks p { color: var(--ink-soft); margin: 0 0 6px; }
   .cta { padding: 22px 0 0; }
