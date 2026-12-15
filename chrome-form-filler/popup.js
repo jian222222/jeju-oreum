@@ -2,7 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const TYPE_NAME = { radio: '객관식', checkbox: '체크박스', paragraph: '장문형', short: '단답형' };
-  const EDIT_URL = /^https:\/\/docs\.google\.com\/forms\/d\/[^/]+\/edit/;
+  // 실제 편집 주소: /forms/d/ID/edit 또는 /forms/u/0/d/ID/edit (계정 번호 포함), 새 폼: /forms/create
+  const EDIT_URL = /^https:\/\/docs\.google\.com\/forms\/(u\/\d+\/)?(d\/[^/]+\/edit|create)/;
   let plan = null;
 
   function setStatus(msg, kind) { const s = $('status'); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : ''); }
@@ -42,7 +43,7 @@
 
   async function activeFormTab() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab || !EDIT_URL.test(tab.url || '')) throw new Error('구글폼 편집 화면(…/forms/d/…/edit)을 연 탭에서 사용해 주세요.');
+    if (!tab || !EDIT_URL.test(tab.url || '')) throw new Error('구글폼 편집 화면(docs.google.com/forms/…/edit)을 연 탭에서 사용해 주세요.');
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
     return tab;
   }
