@@ -269,7 +269,9 @@
 
           card = await setType(cardById(id) || card, q.type, o.delay);
           if (q.type === 'radio' || q.type === 'checkbox') await fillOptions(card, q, o.delay);
-          if (o.required && !q.optional) {
+          // 엑셀은 질문마다 q.required 를 가지고 있고, md 는 옵션(모두 필수)을 따릅니다
+          const needRequired = typeof q.required === 'boolean' ? q.required : (o.required && !q.optional);
+          if (needRequired) {
             const ok = await setRequired(cardById(id) || card, o.delay);
             if (!ok) failures.push(`Q${q.no}: 필수 스위치를 찾지 못했습니다`);
           }

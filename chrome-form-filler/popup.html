@@ -6,12 +6,17 @@
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h1>설문지 → 구글폼</h1>
-  <p class="lead">설문지.md를 올리면 열려 있는 구글폼 편집 화면에 질문과 보기를 자동으로 만들어 넣습니다.</p>
+  <h1>설문지 → 구글폼 <span class="ver" id="ver"></span></h1>
+  <p class="lead">엑셀 양식에 설문을 적어 올리면, 열려 있는 구글폼 편집 화면에 질문과 보기를 자동으로 만들어 넣습니다.</p>
 
+  <div class="step"><b>1</b> 양식 받기
+    <button id="dl" type="button" class="ghost small">📥 엑셀 양식 다운로드</button>
+  </div>
+
+  <div class="step"><b>2</b> 작성한 파일 올리기</div>
   <label class="drop" id="drop" for="file">
-    <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
-    <span id="dropText">📄 설문지.md 파일을 선택하거나 여기에 끌어다 놓으세요</span>
+    <input type="file" id="file" accept=".xlsx,.md,.markdown,.txt">
+    <span id="dropText">📄 작성한 엑셀(.xlsx)을 선택하거나 여기에 끌어다 놓으세요<br><small>(설문지.md 파일도 올릴 수 있습니다)</small></span>
   </label>
 
   <div id="summary" hidden>
@@ -22,7 +27,7 @@
 
   <div class="opts" id="opts" hidden>
     <label><input type="checkbox" id="optHeader" checked> 양식 제목·설명도 입력</label>
-    <label><input type="checkbox" id="optRequired"> 모든 질문을 ‘필수’로 설정 (‘비워 두셔도 됩니다’ 문항 제외)</label>
+    <label id="reqWrap"><input type="checkbox" id="optRequired"> 모든 질문을 ‘필수’로 설정 (md 파일일 때만)</label>
     <label>입력 속도
       <select id="optSpeed">
         <option value="250">빠르게</option>
@@ -32,6 +37,7 @@
     </label>
   </div>
 
+  <div class="step"><b>3</b> 구글폼 편집 화면에서 실행</div>
   <div class="btns">
     <button id="diag" type="button" class="ghost" disabled>화면 진단</button>
     <button id="start" type="button" class="primary" disabled>구글폼에 입력 시작</button>
@@ -41,9 +47,10 @@
   <ul id="fails" class="fails"></ul>
 
   <p class="foot">파일은 이 컴퓨터에서만 처리되며 어디로도 전송되지 않습니다.<br>
-  구글폼 <b>편집 화면</b>(…/forms/d/…/edit)에서 사용하세요. 새 폼에서 시작하는 것을 권장합니다.</p>
+  구글폼 <b>편집 화면</b>(docs.google.com/forms/…/edit)에서 사용하세요. 새 폼에서 시작하는 것을 권장합니다.</p>
 
   <script src="parser.js"></script>
+  <script src="xlsx.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

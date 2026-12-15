@@ -22,18 +22,39 @@
     $('warn').innerHTML = plan.warnings.map(w => `<li>${esc(w)}</li>`).join('');
   }
 
-  function loadFile(file) {
+  async function loadFile(file) {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      plan = window.parseSurveyMd(String(reader.result));
+    try {
+      if (/\.xlsx$/i.test(file.name)) {
+        plan = await window.parseSurveyXlsx(await file.arrayBuffer());
+      } else if (/\.(md|markdown|txt)$/i.test(file.name)) {
+        plan = window.parseSurveyMd(await file.text());
+        plan.source = 'md';
+      } else {
+        throw new Error('엑셀(.xlsx) 또는 설문지.md 파일을 올려 주세요. (.xls 는 .xlsx 로 저장해 주세요)');
+      }
       $('dropText').textContent = `📄 ${file.name}`;
+      $('reqWrap').hidden = plan.source === 'xlsx'; // 엑셀은 ‘필수’ 칸을 그대로 따름
       setStatus(plan.questions.length ? '파일을 읽었습니다. 아래 내용이 맞는지 확인하세요.' : '질문을 찾지 못했습니다.', plan.questions.length ? 'ok' : 'err');
       showFails([]); render();
-    };
-    reader.onerror = () => setStatus('파일을 읽지 못했습니다.', 'err');
-    reader.readAsText(file, 'UTF-8');
+    } catch (e) {
+      plan = null; render();
+      setStatus(e.message || '파일을 읽지 못했습니다.', 'err');
+    }
   }
+
+  // 버전 표시, 엑셀 양식 다운로드
+  try { $('ver').textContent = 'v' + chrome.runtime.getManifest().version; } catch (e) { /* 확장프로그램 밖에서 열었을 때 */ }
+  $('dl').addEventListener('click', async () => {
+    try {
+      const bytes = await window.buildSurveyTemplate();
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = '설문지_양식.xlsx';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setStatus('설문지_양식.xlsx 를 내려받았습니다. 작성한 뒤 아래에 올려 주세요.', 'ok');
+    } catch (e) { setStatus('양식을 만들지 못했습니다: ' + e.message, 'err'); }
+  });
 
   $('file').addEventListener('change', e => loadFile(e.target.files[0]));
   const drop = $('drop');

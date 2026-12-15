@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "설문지 → 구글폼 자동 입력",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "설문지.md 파일을 올리면 구글폼 편집 화면에 질문과 보기를 자동으로 만들어 넣습니다.",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["https://docs.google.com/forms/*"],
