@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 오름 6곳 소개</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #ffffff;
+    --ink: #23312a;
+    --muted: #5d6b62;
+    --accent: #2f6b4f;
+    --line: #e1ddd0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.7;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 56px 20px 44px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.4rem); }
+  header p { margin: 0 auto; max-width: 560px; opacity: .92; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 8px; }
+  .grid { display: grid; gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+  }
+  .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .num {
+    background: var(--accent); color: #fff; border-radius: 999px;
+    width: 28px; height: 28px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: .85rem; flex: none;
+  }
+  .card h2 { margin: 0; font-size: 1.35rem; }
+  .elev { margin-left: auto; color: var(--accent); font-weight: 700; }
+  dl { margin: 14px 0 0; display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; }
+  dt { color: var(--muted); font-size: .9rem; }
+  dd { margin: 0; }
+  .story { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .guide {
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 8px;
+    background: #fff6e0; font-size: .92rem;
+  }
+  footer { max-width: 860px; margin: 0 auto; padding: 18px 16px 48px; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 520px) {
+    dl { grid-template-columns: 1fr; gap: 0; }
+    dt { margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>제주 오름 6곳 소개</h1>
+  <p>제주에는 360여 개의 오름(작은 화산체)이 있습니다. 그중 풍경과 이야기가 뚜렷한 여섯 곳을 골랐습니다.</p>
+</header>
+
+<main>
+  <div class="grid" id="list"></div>
+</main>
+
+<footer>
+  높이와 걷는 시간은 자료와 걸음 속도에 따라 다소 차이가 있는 대략적인 값입니다.
+  방문 전에 탐방 가능 여부(예약제·입산 통제 등)를 확인하세요.
+</footer>
+
+<script>
+  // 데이터는 oreums.json과 같은 내용입니다. 파일로 직접 열어도 보이도록 여기에 넣어 두었습니다.
+  const OREUMS = [
+    { id: 1, name: "성산일출봉", location: "서귀포시 성산읍 성산리 (제주 동쪽 끝)", elevationM: 182, baseHeightM: null,
+      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 1시간)",
+      bestSeason: "겨울~초봄 (맑은 날 일출, 주변 유채꽃은 4월)",
+      story: "바닷속 화산 폭발로 솟아난 거대한 성곽 같은 봉우리로, 2007년 유네스코 세계자연유산에 등재되었습니다.", guide: null },
+    { id: 2, name: "새별오름", location: "제주시 애월읍 봉성리", elevationM: 519, baseHeightM: 119,
+      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 40~60분)",
+      bestSeason: "가을 (억새), 이른 봄 (정월대보름 들불축제)",
+      story: "해 질 무렵 외롭게 빛나는 샛별 같다고 해서 이름이 붙었고, 고려 말 최영 장군이 목호(몽골 세력)를 물리친 전투지로도 전해집니다.", guide: null },
+    { id: 3, name: "다랑쉬오름", location: "제주시 구좌읍 세화리", elevationM: 382, baseHeightM: 227,
+      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 40~50분)",
+      bestSeason: "가을 (억새), 봄 (신록)",
+      story: "둥근 분화구가 달처럼 보여 '달랑쉬', 한자로 월랑봉(月郞峰)이라 불리며 '오름의 여왕'이라는 별명이 있습니다.", guide: null },
+    { id: 4, name: "용눈이오름", location: "제주시 구좌읍 종달리", elevationM: 248, baseHeightM: 88,
+      walkingTime: "정상까지 편도 약 15~20분 (왕복 약 30~40분)",
+      bestSeason: "가을 (억새), 일출·일몰 무렵",
+      story: "용이 누워 있는 모양 같다고 해서 이름이 붙었고, 부드러운 능선 덕분에 사진가들이 즐겨 찾는 오름입니다.",
+      guide: "정상부 초지와 억새를 보호하기 위해 지정된 탐방로를 벗어나지 말고, 쓰레기는 되가져가세요. 비 온 뒤에는 길이 미끄러우니 운동화를 신고, 방문 전에 탐방 가능 여부를 확인하세요." },
+    { id: 5, name: "따라비오름", location: "서귀포시 표선면 가시리", elevationM: 342, baseHeightM: 107,
+      walkingTime: "능선을 한 바퀴 도는 데 약 1시간 (정상까지 편도 약 20~30분)",
+      bestSeason: "가을 (억새)",
+      story: "세 개의 분화구가 이어진 독특한 모양이며, 이름은 '땅하라비(땅 할아버지)'에서 왔다는 설이 전해집니다.", guide: null },
+    { id: 6, name: "아부오름", location: "제주시 구좌읍 송당리", elevationM: 301, baseHeightM: 51,
+      walkingTime: "정상까지 편도 약 10~15분 (분화구 둘레까지 돌면 약 30분)",
+      bestSeason: "가을 (억새), 봄·여름 (푸른 초원과 삼나무)",
+      story: "움푹 팬 둥근 분화구 안에 삼나무가 원형으로 둘러선 모습이 독특하며, 이름은 '아버지 오름'을 뜻한다는 설이 전해집니다.", guide: null }
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  document.getElementById("list").innerHTML = OREUMS.map(o => `
+    <article class="card">
+      <div class="card-head">
+        <span class="num">${o.id}</span>
+        <h2>${esc(o.name)}</h2>
+        <span class="elev">해발 ${o.elevationM}m</span>
+      </div>
+      <dl>
+        <dt>위치</dt><dd>${esc(o.location)}</dd>
+        <dt>높이</dt><dd>해발 약 ${o.elevationM}m${o.baseHeightM ? ` (오름 자체 높이 약 ${o.baseHeightM}m)` : ""}</dd>
+        <dt>걷는 시간</dt><dd>${esc(o.walkingTime)}</dd>
+        <dt>추천 계절</dt><dd>${esc(o.bestSeason)}</dd>
+      </dl>
+      <p class="story">${esc(o.story)}</p>
+      ${o.guide ? `<p class="guide"><strong>탐방 안내</strong> · ${esc(o.guide)}</p>` : ""}
+    </article>
+  `).join("");
+</script>
+</body>
+</html>
