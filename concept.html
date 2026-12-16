@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 길잡이 — 콘셉트 보드</title>
+<style>
+  :root {
+    --teal: #1F7A8C;      /* 바다 청록: 주요 색 */
+    --orange: #E07A1F;    /* 감귤 주황: 꼭 봐야 할 것에만 */
+    --orange-ink: #B45309;/* 주황의 글씨용 진한 톤 */
+    --orange-soft: #FFF1E0;
+    --ink: #1F2933;       /* 먹색: 글씨 */
+    --mist: #F4F7F8;      /* 안개 흰색: 바탕 */
+    --line: #D5DDE2;
+    --muted: #5B6670;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist); color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; line-height: 1.55; }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  .top { max-width: 1240px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .dami { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+  .logo h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+  .logo small { color: var(--muted); font-size: 13px; }
+  .promise { flex: 1 1 320px; font-size: 16px; font-weight: 600; }
+  .kw { display: flex; gap: 8px; }
+  .kw span { background: var(--mist); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 40px; display: grid; gap: 20px;
+    grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { main { grid-template-columns: 0.9fr 1.15fr 1.05fr; align-items: start; } }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 20px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color: var(--muted); letter-spacing: .02em; }
+  .stack { display: grid; gap: 12px; }
+
+  /* 색 */
+  .sw { display: flex; gap: 12px; align-items: center; }
+  .chip { flex: none; width: 64px; height: 64px; border-radius: 14px; border: 1px solid rgba(0,0,0,.08); }
+  .sw b { display: block; font-size: 15px; }
+  .sw code { font-size: 12.5px; color: var(--muted); }
+  .sw p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  table.ct { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  table.ct td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .demo { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+  .ok { color: #176B3A; font-weight: 700; }
+
+  /* 버튼 */
+  button { font-family: inherit; cursor: pointer; }
+  .btn { width: 100%; min-height: 56px; border-radius: 14px; font-size: 17px; font-weight: 700; border: 2px solid transparent; padding: 0 18px; }
+  .btn.primary { background: var(--teal); color: #fff; }
+  .btn.secondary { background: #fff; color: var(--teal); border-color: var(--teal); }
+  .btn.caution { background: #fff; color: var(--orange-ink); border-color: var(--orange); }
+  .btn.text { background: transparent; color: var(--muted); min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row .btn { min-height: 50px; font-size: 15px; }
+  .cap { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+
+  /* 카드 */
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fff; }
+  .card .label { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .big { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 4px 0 2px; color: var(--teal); }
+  .sub { font-size: 14px; color: var(--muted); }
+  .alert { display: flex; align-items: center; gap: 12px; background: var(--orange-soft); border: 2px solid var(--orange); border-radius: 14px; padding: 12px 14px; }
+  .alert b { font-size: 16px; }
+  .alert .go { margin-left: auto; font-weight: 700; color: var(--orange-ink); white-space: nowrap; }
+  .place h3 { margin: 0 0 4px; font-size: 18px; }
+  .tag { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #E3F1F4; color: #14596A; margin-right: 6px; }
+  .tag.old { background: var(--orange-soft); color: var(--orange-ink); border: 1px solid var(--orange); }
+  .hours { font-size: 14.5px; margin: 8px 0 2px; }
+  .checked { font-size: 13.5px; color: var(--muted); }
+  .checked.old { color: var(--orange-ink); font-weight: 700; }
+
+  /* 담이 말풍선 */
+  .say { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
+  .say .dami { width: 36px; height: 36px; font-size: 16px; }
+  .bubble { background: var(--mist); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; padding: 10px 14px; font-size: 16px; }
+  .bubble small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; font-weight: 700; }
+  .bubble.alertb { background: var(--orange-soft); border-color: var(--orange); }
+  .vs { display: grid; gap: 8px; }
+  .no, .yes { border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+  .no { background: #fff; border: 2px dashed #B9C2C9; color: #6c757d; text-decoration: line-through; text-decoration-color: #B9C2C9; }
+  .yes { background: #E8F4F6; border: 2px solid var(--teal); }
+  .mark { font-size: 12px; font-weight: 800; display: block; margin-bottom: 2px; text-decoration: none; }
+  .no .mark { color: #7a828a; } .yes .mark { color: #14596A; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">
+      <div class="dami" aria-hidden="true">담</div>
+      <div><h1>제주 길잡이</h1><small>안내자 담이 · 가칭</small></div>
+    </div>
+    <div class="promise">비가 오거나 계획이 틀어져도, 오늘 몇 시에 어디로 갈지 바로 정해 드려요.</div>
+    <div class="kw"><span>차분한</span><span>간결한</span><span>믿음직한</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- 1열: 색 -->
+  <section aria-labelledby="h-color">
+    <h2 id="h-color">어울리는 색 4가지</h2>
+    <div class="stack">
+      <div class="sw"><div class="chip" style="background:#1F7A8C"></div><div><b>바다 청록</b><code>#1F7A8C</code><p>주요 버튼, 출발 시각, 링크. 화면의 기본 색</p></div></div>
+      <div class="sw"><div class="chip" style="background:#E07A1F"></div><div><b>감귤 주황</b><code>#E07A1F</code><p><b style="display:inline">꼭 봐야 할 것에만</b>: 날씨 알림, 오래된 정보. 글씨는 진한 톤 <code>#B45309</code></p></div></div>
+      <div class="sw"><div class="chip" style="background:#1F2933"></div><div><b>먹색</b><code>#1F2933</code><p>본문 글씨. 순수한 검정보다 부드럽고 선명</p></div></div>
+      <div class="sw"><div class="chip" style="background:#F4F7F8"></div><div><b>안개 흰색</b><code>#F4F7F8</code><p>화면 바탕. 카드는 흰색으로 띄움</p></div></div>
+    </div>
+    <h2 style="margin-top:18px">글씨가 잘 읽히는지 (자동 계산)</h2>
+    <table class="ct" id="contrast"></table>
+    <p class="cap">기준: 본문 글씨는 4.5:1 이상 (WCAG AA). 주황 바탕에 흰 글씨는 이 기준을 못 채워 쓰지 않습니다.</p>
+  </section>
+
+  <!-- 2열: 버튼 · 카드 -->
+  <section aria-labelledby="h-ui">
+    <h2 id="h-ui">버튼 예시 (한 손으로 누를 크기)</h2>
+    <div class="stack">
+      <button class="btn primary">영향받는 곳 모두 바꾸기</button>
+      <div class="row"><button class="btn secondary">일부만 고르기</button><button class="btn caution">전화로 확인</button></div>
+      <button class="btn text">그대로 두기</button>
+      <p class="cap">기본 선택은 크고 진하게, 나머지는 작고 옅게. ‘선택지 뜻이 불분명’을 줄이려는 규칙입니다.</p>
+    </div>
+
+    <h2 style="margin-top:20px">카드 예시</h2>
+    <div class="stack">
+      <div class="alert"><b>오늘 비 예보 · 야외 일정 2곳 영향</b><span class="go">바꾸기 ›</span></div>
+
+      <div class="card">
+        <div class="label">다음 일정 · 10:00 ○○ 카페</div>
+        <div class="big">9:10 출발</div>
+        <div class="sub">이동 24분 · 비 때문에 10분 여유를 더했어요</div>
+      </div>
+
+      <div class="card place">
+        <h3>○○ 식당</h3>
+        <span class="tag">현지인 추천</span><span class="tag">실내</span>
+        <div class="hours">11:00–20:00 · 월요일 휴무</div>
+        <div class="checked">영업시간 확인한 지 3일</div>
+      </div>
+
+      <div class="card place" style="border-color:var(--orange)">
+        <h3>○○ 국수집</h3>
+        <span class="tag">현지인 추천</span><span class="tag old">정보가 오래됨</span>
+        <div class="hours">10:30–15:00 · 브레이크타임 있음</div>
+        <div class="checked old">영업시간 확인한 지 2주 · 전화로 확인해 보세요</div>
+      </div>
+    </div>
+    <p class="cap">카드 속 장소·시각은 모두 보여 주기 위한 예시입니다.</p>
+  </section>
+
+  <!-- 3열: 담이 -->
+  <section aria-labelledby="h-voice">
+    <h2 id="h-voice">담이의 안내 문구</h2>
+    <div class="stack">
+      <div class="say"><div class="dami">담</div><div class="bubble"><small>평소</small>다음 일정은 10시 카페예요. 9:10에 출발하세요.</div></div>
+      <div class="say"><div class="dami">담</div><div class="bubble alertb"><small>비가 올 때</small>오늘 비 예보가 있어요. 야외 일정 2곳을 실내로 바꿀까요?</div></div>
+      <div class="say"><div class="dami">담</div><div class="bubble"><small>대체 코스</small>같은 지역 실내 코스예요. 이동 시간은 12분 늘어요.</div></div>
+      <div class="say"><div class="dami">담</div><div class="bubble alertb"><small>정보가 오래됐을 때</small>영업시간을 확인한 지 2주가 지났어요. 전화로 확인해 보세요.</div></div>
+      <div class="say"><div class="dami">담</div><div class="bubble"><small>정보를 모를 때</small>이 장소의 휴무일은 아직 확인하지 못했어요.</div></div>
+    </div>
+
+    <h2 style="margin-top:20px">이렇게는 말하지 않아요</h2>
+    <div class="vs">
+      <div class="no"><span class="mark">피하기</span>큰일 났어요!! 비가 와요, 서둘러야 해요! 😱</div>
+      <div class="yes"><span class="mark">담이는</span>오늘 비 예보가 있어요. 일정을 바꿔 둘까요?</div>
+      <div class="no"><span class="mark">피하기</span>이 집 완전 핫플! 무조건 가야 해요~</div>
+      <div class="yes"><span class="mark">담이는</span>현지인이 자주 가는 곳이에요. 영업시간은 3일 전에 확인했어요.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <code>docs/콘셉트.md</code>를 바탕으로 만든 보드입니다. 색 값·문구·장소 이름은 모두 예시이고, 실제 앱의 색 값과 글꼴, 로고는 아직 정하지 않았습니다. ‘제주 길잡이’는 가칭이며 같은 이름의 서비스가 있는지는 따로 확인해야 합니다.
+</footer>
+
+<script>
+(function () {
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  var pairs = [
+    ['흰 글씨 · 청록 버튼', '#FFFFFF', '#1F7A8C'],
+    ['먹색 글씨 · 안개 바탕', '#1F2933', '#F4F7F8'],
+    ['먹색 글씨 · 연한 주황 띠', '#1F2933', '#FFF1E0'],
+    ['진한 주황 글씨 · 흰 카드', '#B45309', '#FFFFFF'],
+    ['(쓰지 않음) 흰 글씨 · 주황', '#FFFFFF', '#E07A1F']
+  ];
+  var t = document.getElementById('contrast');
+  pairs.forEach(function (p, i) {
+    var r = ratio(p[1], p[2]), pass = r >= 4.5, skip = i === pairs.length - 1;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><span class="demo" style="color:' + p[1] + ';background:' + p[2] + '">가나다 Aa</span></td><td>' + p[0] +
+      '</td><td style="text-align:right;white-space:nowrap">' + r.toFixed(1) + ' : 1</td><td class="' + (pass ? 'ok' : '') + '" style="white-space:nowrap">' +
+      (skip ? (pass ? '' : '부족 → 안 씀') : (pass ? '✓ 충분' : '부족')) + '</td>';
+    t.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
