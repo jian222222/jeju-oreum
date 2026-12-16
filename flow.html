@@ -26,6 +26,11 @@
   .why p { margin: 6px 0; line-height: 1.7; font-size: 14.5px; }
   .note { color: var(--muted); font-size: 12.5px; margin-top: 14px; line-height: 1.6; }
   text { font-family: inherit; }
+  h2.sec { font-size: 20px; margin: 40px 0 6px; padding-top: 28px; border-top: 2px solid #dfe5ea; }
+  .persona { background: #fff; border: 1px solid var(--line); border-left: 6px solid #e07a1f; border-radius: 10px; padding: 12px 18px; margin: 10px 0 14px; font-size: 14.5px; line-height: 1.7; }
+  .legend2 { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 13px; margin-bottom: 12px; }
+  .legend2 i { display: inline-block; width: 30px; height: 16px; vertical-align: middle; margin-right: 6px; border-radius: 4px; }
+  #useFlow { min-width: 820px; }
 </style>
 </head>
 <body>
@@ -47,6 +52,23 @@
     <p>② 급한 상황(비가 와서 계획이 틀어짐)이 <b>홈에서 한 번 누르면</b> 대체 코스로 연결되고, 같은 기능이 한 군데에만 있습니다.</p>
     <p>③ 점선 기능은 해당 카드의 화면에 칸만 더하면 되고, ‘우리 상황’ 카드(아이 동반 모드)도 점선이라 처음에는 숨겨 둘 수 있습니다.</p>
   </section>
+
+  <h2 class="sec">이용 흐름도 — 여행 둘째 날 아침, 비가 오는 상황</h2>
+  <div class="persona">
+    <b>지훈(39세, 회사원)</b> · 5살 아이와 함께한 3박 4일 가족 여행 · 자가 차량으로 이동<br>
+    둘째 날 오전 7:40, 숙소에서 창밖을 보니 비가 내립니다. 아이를 안은 채 한 손으로 앱을 열어 <b>“오늘 어디를 몇 시에 나갈지”</b>를 정하려 합니다.
+    (왜 지훈인가: 두 핵심 페르소나 중 비가 오면 일정 전체가 흔들리는 쪽이고, 그룹의 이동 시간 불편 43%·대체 장소 찾기 어려움 36%가 모두 이 장면에 걸려 있습니다. 서윤이라면 아이 관련 부분만 빠지고 흐름은 같습니다.)
+  </div>
+  <div class="legend2">
+    <span><i style="background:#fff6d6;border:2px solid #b58a00"></i>선택 지점</span>
+    <span><i style="background:#f4f6f8;border:2px solid #9aa6b1"></i>다른 선택을 했을 때 가는 길</span>
+    <span><i style="background:#fdeeee;border:2px solid #d62f2f"></i><b style="color:#d62f2f">빨간색 = 헤맬 만한 지점</b></span>
+    <span>화면 상자 색 = 위 메뉴 구조도의 색</span>
+  </div>
+  <div class="scroll"><svg id="useFlow" viewBox="0 0 940 1100" role="img" aria-label="이용 흐름도: 비 오는 둘째 날 아침 오늘 일정 정하기">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7885"/></marker></defs>
+  </svg></div>
+  <p class="note" style="margin-top:10px">이 흐름은 메뉴 구조도를 보고 제가 가정해 그린 것이고, <b>실제 이용자 테스트 결과가 아닙니다.</b> 빨간 지점 5곳은 ‘헤맬 것 같은 곳’의 가설이며, 이용자 5~8명에게 “비 오는 아침에 오늘 일정을 정해 보세요”라고 시켜 보고 확인해야 합니다. 누름 횟수 5번은 설계 목표(제안)입니다.</p>
 
   <p class="note">‘나중에’ 기능(버스 실시간·예약 통합·가격 미리 보기)은 그리지 않았습니다. 가상 설문 응답 50건에서 나온 가설이며, 실제 이용자 테스트로 확인해야 합니다.</p>
 </main>
@@ -139,6 +161,119 @@
         t: it.t, s: it.s, k: it.k, c: col.c, b: it.b, pad: 10, fs: 13 });
     });
   });
+})();
+
+/* ---------- 이용 흐름도 ---------- */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('useFlow');
+  var RED = '#d62f2f';
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function txt(x, y, s, size, weight, fill, anchor) {
+    var t = el('text', { x: x, y: y, 'font-size': size, 'font-weight': weight || 400, fill: fill || '#1f2933', 'text-anchor': anchor || 'start' });
+    t.textContent = s; return t;
+  }
+  function arrow(x1, y1, x2, y2) {
+    el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#6b7885', 'stroke-width': 2, 'marker-end': 'url(#arr)' });
+  }
+  var X = 40, W = 340, CX = X + W / 2;
+
+  function pill(y, h, s) {
+    el('rect', { x: X, y: y, width: W, height: h, rx: h / 2, fill: '#1f2933' });
+    txt(CX, y + h / 2 + 5, s, 13.5, 700, '#fff', 'middle');
+  }
+  function screen(y, color, title, subs, red) {
+    el('rect', { x: X, y: y, width: W, height: 76, rx: 12, fill: '#fff', stroke: red ? RED : color, 'stroke-width': red ? 4 : 2.5 });
+    el('rect', { x: X, y: y, width: 8, height: 76, rx: 4, fill: color });
+    txt(X + 22, y + 26, title, 15, 700);
+    subs.forEach(function (s, i) { txt(X + 22, y + 46 + i * 16, s, 12, 400, '#5f6b76'); });
+  }
+  function choice(y, s) {
+    var h = 56, pts = [[X + 20, y], [X + W - 20, y], [X + W, y + h / 2], [X + W - 20, y + h], [X + 20, y + h], [X, y + h / 2]];
+    el('polygon', { points: pts.map(function (p) { return p.join(','); }).join(' '), fill: '#fff6d6', stroke: '#b58a00', 'stroke-width': 2.5 });
+    txt(CX, y + h / 2 + 5, s, 14, 700, '#6b5200', 'middle');
+  }
+  function side(y, title, lines) {
+    var bx = 470, bw = 300, by = y - 5;
+    arrow(X + W, y + 28, bx, y + 28);
+    el('rect', { x: bx, y: by, width: bw, height: 66, rx: 10, fill: '#f4f6f8', stroke: '#9aa6b1', 'stroke-width': 2 });
+    txt(bx + 12, by + 21, title, 12.5, 700);
+    lines.forEach(function (s, i) { txt(bx + 12, by + 40 + i * 15, s, 11.5, 400, '#5f6b76'); });
+  }
+  function callout(y, n, title, lines) {
+    var cx = 410, cw = 520, cy = y - 2, ch = 80;
+    el('line', { x1: X + W, y1: y + 38, x2: cx, y2: y + 38, stroke: RED, 'stroke-width': 2 });
+    el('rect', { x: cx, y: cy, width: cw, height: ch, rx: 10, fill: '#fdeeee', stroke: RED, 'stroke-width': 2 });
+    el('circle', { cx: cx + 20, cy: cy + 20, r: 12, fill: RED });
+    txt(cx + 20, cy + 25, String(n), 14, 700, '#fff', 'middle');
+    txt(cx + 40, cy + 25, title, 13.5, 700, RED);
+    lines.forEach(function (s, i) { txt(cx + 14, cy + 46 + i * 15, s, 12, 400, '#1f2933'); });
+    // 상자 위 빨간 번호표
+    el('circle', { cx: X + W - 4, cy: y + 4, r: 12, fill: RED, stroke: '#fff', 'stroke-width': 2 });
+    txt(X + W - 4, y + 9, String(n), 13, 700, '#fff', 'middle');
+  }
+  function label(y, s) { txt(CX + 12, y, s, 12, 600, '#44505b'); }
+
+  // 시작
+  pill(10, 50, '여행 2일차 오전 7:40 · 숙소 · 비가 내림');
+  arrow(CX, 60, CX, 90); label(80, '앱 열기');
+
+  // 1. 홈
+  screen(90, '#1f2933', '홈 화면', ['날씨 바뀜 알림 띠 + 질문 카드 4개', '(예) “오늘 비 예보 · 야외 일정 2곳 영향”'], true);
+  callout(90, 1, '눌러야 할 곳이 헷갈림', [
+    '알림 띠를 놓치면 ‘어디 갈까?’를 먼저 누르기 쉬움',
+    '→ 비 대책이 없는 장소 목록이 열려 홈으로 되돌아옴',
+    '고치기: 비 오는 날엔 알림 띠를 크게, 카드 순서도 바꾸기']);
+  arrow(CX, 166, CX, 200);
+  choice(200, '어느 것을 누를까?');
+  side(200, '‘어디 갈까?’ 카드를 누르면', ['장소 목록이 열리지만 비 오는 날 갈 곳이 아님', '→ 홈으로 되돌아와 다시 고름']);
+  arrow(CX, 256, CX, 296); label(281, '알림 띠 또는 ‘계획이 바뀌었어요’ 카드');
+
+  // 2. 계획이 바뀌었어요
+  screen(296, '#e07a1f', '계획이 바뀌었어요 화면', ['비 때문에 바꿔야 할 오늘 일정이 표시됨', '영향받는 곳: 야외 2곳, 실내 1곳(그대로)'], true);
+  callout(296, 2, '선택지의 뜻이 불분명함', [
+    '‘모두 바꾸기 / 일부만 / 그대로 두기’ 차이가 한눈에 안 보임',
+    '아이를 안은 채라 읽고 고민할 여유가 없음',
+    '고치기: ‘모두 바꾸기’를 기본으로 크게, 나머지는 작게']);
+  arrow(CX, 372, CX, 406);
+  choice(406, '얼마나 바꿀까?');
+  side(406, '‘그대로 두기’를 누르면', ['원래(야외) 일정이 유지됨', '→ 이 흐름은 여기서 끝']);
+  arrow(CX, 462, CX, 502); label(487, '‘영향받는 곳 모두 바꾸기’');
+
+  // 3. 대체 코스 제안
+  screen(502, '#e07a1f', '대체 코스 제안 화면', ['같은 지역의 실내 코스 목록', '코스마다 이동 시간·영업 여부 표시'], true);
+  callout(502, 3, '아이와 갈 수 있는지 알 수 없음', [
+    '목록에 아이 동반 정보가 없어 코스를 하나씩 열어 봄',
+    '(‘아이 동반 모드’는 점선 기능이라 1차 출시에는 없음)',
+    '고치기: 목록 카드에 ‘실내 · 유모차 가능’ 한 줄만 먼저 표시']);
+  arrow(CX, 578, CX, 612);
+  choice(612, '마음에 드는 코스가 있나?');
+  side(612, '‘마음에 안 듦 / 더 보기’를 누르면', ['다른 대체 코스가 이어서 나옴', '↺ 대체 코스 목록으로 돌아가 다시 고름']);
+  arrow(CX, 668, CX, 708); label(693, '마음에 드는 코스를 누름');
+
+  // 4. 장소 상세
+  screen(708, '#3a8f5c', '장소 상세 화면', ['영업시간·휴무 + 최종 확인일', '현지인 추천 표시'], true);
+  callout(708, 4, '최종 확인일이 오래됐을 때', [
+    '“확인한 지 2주 지남” 같은 표시만 보고 믿어도 되는지 모름',
+    '(지훈 그룹은 ‘운영 정보가 실제와 다름’ 3명, 21%)',
+    '고치기: 오래된 정보에는 ‘전화로 확인’ 버튼을 함께 보여 주기']);
+  arrow(CX, 784, CX, 818);
+  choice(818, '이 정보를 믿고 갈까?');
+  side(818, '‘아니오, 다른 곳’을 누르면', ['정보가 못 미더우면 이 장소는 빼고', '↺ 대체 코스 목록으로 돌아가 다시 고름']);
+  arrow(CX, 874, CX, 914); label(899, '‘일정에 담기’');
+
+  // 5. 언제 출발?
+  screen(914, '#1f7a8c', '언제 출발? 화면', ['새 일정 기준 출발 시각 · 이동 시간', '비 오는 날 여유 시간 포함'], true);
+  callout(914, 5, '출발 시각까지 한 번 더 헤맴', [
+    '‘일정에 담기’ 뒤 이 화면이 자동으로 안 열리면 홈으로 돌아가',
+    '‘언제 출발?’ 카드를 다시 찾아야 함 (지훈 그룹 이동 시간 불편 43%)',
+    '고치기: ‘일정에 담기’ 직후 새 출발 시각 화면으로 바로 이동']);
+  arrow(CX, 990, CX, 1024); label(1013, '‘이 일정으로 정하기’');
+  pill(1024, 50, '일정 확정 + 출발 시각 확인 · 목표: 5번 이내');
 })();
 </script>
 </body>
