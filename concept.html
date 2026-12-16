@@ -111,38 +111,48 @@
       <path d="M62,22 C58,10 70,3 82,6 C82,16 72,22 62,22 Z" fill="#1F7A8C"/>
       <path d="M62,22 C66,16 72,11 78,9" stroke="#14596A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>
+    <!-- 얼굴 부품: 크고 반짝이는 눈, 볼터치 -->
+    <g id="d-eyes">
+      <circle cx="44" cy="61" r="7.5" fill="#fff"/><circle cx="78" cy="61" r="7.5" fill="#fff"/>
+      <circle cx="44.5" cy="62" r="5" fill="#1F2933"/><circle cx="78.5" cy="62" r="5" fill="#1F2933"/>
+      <circle cx="46.3" cy="59.7" r="1.9" fill="#fff"/><circle cx="80.3" cy="59.7" r="1.9" fill="#fff"/>
+      <circle cx="42.8" cy="64.2" r="0.9" fill="#fff"/><circle cx="76.8" cy="64.2" r="0.9" fill="#fff"/>
+    </g>
+    <g id="d-cheeks" fill="#F5A3A3" opacity=".9"><ellipse cx="31" cy="74" rx="6" ry="3.6"/><ellipse cx="91" cy="74" rx="6" ry="3.6"/></g>
     <!-- 평소 -->
     <symbol id="d-base" viewBox="-5 0 130 110">
       <use href="#d-shape"/>
-      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
-      <circle cx="47" cy="59" r="2.4" fill="#1F2933"/><circle cx="77" cy="59" r="2.4" fill="#1F2933"/>
-      <path d="M52,73 Q61,80 70,73" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <use href="#d-eyes"/><use href="#d-cheeks"/>
+      <path d="M55,73 Q61,79 67,73" stroke="#F4F7F8" stroke-width="2.8" fill="none" stroke-linecap="round"/>
     </symbol>
     <!-- 비가 올 때: 주황 우산 -->
     <symbol id="d-rain" viewBox="-5 0 130 110">
       <use href="#d-shape"/>
       <path d="M22,24 Q61,-12 100,24 Q91,18 81,24 Q71,18 61,24 Q51,18 41,24 Q31,18 22,24 Z" fill="#E07A1F"/>
       <path d="M61,6 L61,2" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
-      <circle cx="46" cy="60" r="2.4" fill="#1F2933"/><circle cx="76" cy="60" r="2.4" fill="#1F2933"/>
-      <path d="M54,74 L68,74" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <use href="#d-eyes"/><use href="#d-cheeks"/>
+      <path d="M56,74 Q61,78 66,74" stroke="#F4F7F8" stroke-width="2.8" fill="none" stroke-linecap="round"/>
       <g fill="#7FB8C4"><path d="M8,34 q3,5 0,8 q-3,-3 0,-8z"/><path d="M114,44 q3,5 0,8 q-3,-3 0,-8z"/><path d="M4,66 q3,5 0,8 q-3,-3 0,-8z"/><path d="M118,76 q3,5 0,8 q-3,-3 0,-8z"/></g>
     </symbol>
     <!-- 정보가 오래됐거나 모를 때: 갸웃 -->
     <symbol id="d-think" viewBox="-5 0 130 110">
       <use href="#d-shape"/>
-      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
-      <circle cx="48" cy="57" r="2.4" fill="#1F2933"/><circle cx="78" cy="57" r="2.4" fill="#1F2933"/>
-      <path d="M69,47 L83,44" stroke="#F4F7F8" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M53,74 q4,-4 8,0 t8,0" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="44" cy="61" r="7.5" fill="#fff"/><circle cx="78" cy="61" r="7.5" fill="#fff"/>
+      <circle cx="46.5" cy="59" r="5" fill="#1F2933"/><circle cx="80.5" cy="59" r="5" fill="#1F2933"/>
+      <circle cx="48.3" cy="56.8" r="1.9" fill="#fff"/><circle cx="82.3" cy="56.8" r="1.9" fill="#fff"/>
+      <path d="M71,48 Q78,44 85,47" stroke="#F4F7F8" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <use href="#d-cheeks"/>
+      <circle cx="61" cy="76" r="3" stroke="#F4F7F8" stroke-width="2.4" fill="none"/>
       <text x="104" y="34" font-size="24" font-weight="800" fill="#B45309" font-family="inherit">?</text>
     </symbol>
     <!-- 출발할 때: 깃발 -->
     <symbol id="d-go" viewBox="-5 0 130 110">
       <use href="#d-shape"/>
-      <path d="M40,60 Q46,52 52,60" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M70,60 Q76,52 82,60" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M50,70 Q61,82 72,70 Z" fill="#F4F7F8"/>
+      <path d="M37,64 Q44,55 51,64" stroke="#F4F7F8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M71,64 Q78,55 85,64" stroke="#F4F7F8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <use href="#d-cheeks"/>
+      <path d="M53,72 Q61,85 69,72 Z" fill="#F4F7F8"/>
+      <ellipse cx="61" cy="78" rx="4" ry="2.2" fill="#F5A3A3"/>
       <path d="M108,92 L108,40" stroke="#1F2933" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M108,42 L124,49 L108,57 Z" fill="#1F7A8C"/>
     </symbol>
