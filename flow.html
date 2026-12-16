@@ -70,6 +70,19 @@
   </svg></div>
   <p class="note" style="margin-top:10px">이 흐름은 메뉴 구조도를 보고 제가 가정해 그린 것이고, <b>실제 이용자 테스트 결과가 아닙니다.</b> 빨간 지점 5곳은 ‘헤맬 것 같은 곳’의 가설이며, 이용자 5~8명에게 “비 오는 아침에 오늘 일정을 정해 보세요”라고 시켜 보고 확인해야 합니다. 누름 횟수 5번은 설계 목표(제안)입니다.</p>
 
+  <h2 class="sec">외국인 여행자가 같은 흐름을 따라가면 — 어디서 막히나</h2>
+  <div class="persona" style="border-left-color:#7a5ea8">
+    <b>미아(Mia, 32세)</b> · 영어를 쓰는 혼자 여행자 · 버스와 택시로 이동 · 한글을 거의 읽지 못함 <i>(지어낸 인물)</i><br>
+    위와 같은 날, 비 오는 둘째 날 아침에 오늘 일정을 정하려 합니다. 앞 흐름도와 같은 순서로 가며 <b style="color:#d62f2f">빨간색은 막히는 곳</b>, <b style="color:#7a5ea8">보라색 점선은 그래서 필요한 추가 메뉴</b>입니다.<br>
+    <b>근거(가상 응답 50건):</b> ‘외국인 여행자’ 유형 5명(10%) 중 <b>4명이 ‘외국어 안내·번역’을 원했고</b>, 자유 의견 4건이 영어 버스 노선 정보(2건)와 택시 기사님과의 소통(2건)이었습니다. 5명뿐이라 경향을 말하기엔 매우 작습니다.
+  </div>
+  <div class="scroll"><svg id="foreignFlow" viewBox="0 0 940 850" role="img" aria-label="외국인 여행자 미아의 이용 흐름과 막히는 지점, 필요한 추가 메뉴">
+    <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7885"/></marker><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a5ea8"/></marker></defs>
+  </svg></div>
+  <p class="note" style="margin-top:10px">
+    <b>추가한 메뉴는 모두 점선(1차 출시 제외)</b>으로 그렸습니다. 외국인은 핵심 페르소나(서윤·지훈)가 아니기 때문입니다. 다만 <b>외국인 관광객을 1차 사용자에 넣기로 한다면</b> 언어 선택과 외국어 모드는 ‘꼭 필요’로 올려야 합니다. 한글만 나오는 앱은 첫 화면부터 쓸 수 없기 때문입니다. 위 메뉴 구조도에도 같은 메뉴를 점선으로 넣었습니다. 막히는 지점은 제가 가정한 가설이며 실제 외국인 이용자 테스트로 확인해야 합니다.
+  </p>
+
   <p class="note">‘나중에’ 기능(버스 실시간·예약 통합·가격 미리 보기)은 그리지 않았습니다. 가상 설문 응답 50건에서 나온 가설이며, 실제 이용자 테스트로 확인해야 합니다.</p>
 </main>
 
@@ -116,12 +129,13 @@
   drawBox({ x: 170, y: 56, w: 600, h: 42, t: '날씨 바뀜 알림', k: 'must', c: 'today', b: '#7' });
   var wt = el('text', { x: 300, y: 76, 'font-size': 12, fill: '#5f6b76' });
   wt.textContent = '누르면 ‘계획이 바뀌었어요’ 화면(대체 코스)으로 이동';
+  drawBox({ x: 600, y: 20, w: 170, h: 30, t: '언어 · Language', k: 'nice', c: 'mode', b: '#10', pad: 10, fs: 12.5 });
 
   var btns = [
     { t: '언제 출발?',        s: ['다음 출발 시각과', '이동 시간'],       c: 'plan',  k: 'must' },
     { t: '어디 갈까?',        s: ['현지인 추천 장소와', '장소 정보'],     c: 'place', k: 'must' },
     { t: '계획이 바뀌었어요', s: ['비가 오거나', '일정이 틀어졌을 때'],   c: 'today', k: 'must' },
-    { t: '우리 상황은?',      s: ['아이 동반 등', '상황에 맞춰 보기'],    c: 'mode',  k: 'nice' }
+    { t: '우리 상황은?',      s: ['아이 동반·외국어 등', '상황에 맞춰 보기'],  c: 'mode',  k: 'nice' }
   ];
   var cols = [
     { head: '일정 화면', c: 'plan', items: [
@@ -136,7 +150,10 @@
     { head: '대체 코스 화면', c: 'today', items: [
       { t: '대체 코스 제안',       s: '같은 지역 실내 코스',           k: 'must', b: '#7' } ] },
     { head: '상황 모드', c: 'mode', items: [
-      { t: '아이 동반 모드',       s: '수유실·유모차 길·소아과',       k: 'nice', b: '#10' } ] }
+      { t: '아이 동반 모드',       s: '수유실·유모차 길·소아과',       k: 'nice', b: '#10' },
+      { t: '외국어 모드',          s: '영문 병기·한 줄 번역·영업 정보', k: 'nice', b: '#10' },
+      { t: '택시 기사님께 보이기', s: '목적지를 한글 큰 글씨로',     k: 'nice', b: '#10' },
+      { t: '버스 노선 영문 안내',  s: '노선·정류장을 영어로',          k: 'nice', b: '#2' } ] }
   ];
 
   var colX = [14, 246, 478, 710], colW = 215, colTop = 306;
@@ -274,6 +291,74 @@
     '고치기: ‘일정에 담기’ 직후 새 출발 시각 화면으로 바로 이동']);
   arrow(CX, 990, CX, 1024); label(1013, '‘이 일정으로 정하기’');
   pill(1024, 50, '일정 확정 + 출발 시각 확인 · 목표: 5번 이내');
+})();
+
+/* ---------- 외국인 여행자 흐름 ---------- */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('foreignFlow');
+  var RED = '#d62f2f', PUR = '#7a5ea8';
+  function el(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+  function txt(x, y, s, size, weight, fill, anchor) {
+    var t = el('text', { x: x, y: y, 'font-size': size, 'font-weight': weight || 400, fill: fill || '#1f2933', 'text-anchor': anchor || 'start' });
+    t.textContent = s; return t;
+  }
+  var MX = 15, MW = 230, CX = 262, CW = 360, AX = 640, AW = 290, RH = 104, STEP = 128, Y0 = 10;
+
+  var rows = [
+    { color: '#1f2933', t: '홈 화면 (처음 실행)', s: ['날씨 알림 띠 + 질문 카드 4개', '미아: 한글을 읽지 못함'],
+      r: ['문구를 전부 읽을 수 없음', '‘계획이 바뀌었어요’ ‘언제 출발?’ 같은', '카드 이름과 날씨 알림이 한국어뿐', '→ 비가 와도 무엇을 눌러야 할지 모름'],
+      a: ['언어 선택 · Language', ['처음 실행 때 첫 질문 + 홈 칩', '앱 화면·알림이 영어로 바뀜'], '#10'] },
+    { color: '#e07a1f', t: '계획이 바뀌었어요 화면', s: ['비 때문에 바꿀 일정 표시', '영향받는 곳: 야외 2곳'],
+      r: ['일정 속 장소를 알아볼 수 없음', '영향받는 곳 2곳이 한글 이름뿐이라', '어떤 곳인지, 어디인지 알 수 없음', '→ ‘모두 바꾸기’를 눌러도 되는지 불안'],
+      a: ['외국어 모드 ① 영문 병기', ['장소 이름을 한글·영문으로 함께', '지도 위치 미리보기도 표시'], '#10'] },
+    { color: '#e07a1f', t: '대체 코스 제안 화면', s: ['같은 지역의 실내 코스 목록', '이동 시간·영업 여부'],
+      r: ['코스를 비교할 수 없음', '코스 설명과 후기가 한국어뿐이라', '실내 코스끼리 무엇이 다른지 모름', '→ 아무거나 고르거나 포기하게 됨'],
+      a: ['외국어 모드 ② 한 줄 번역', ['코스·후기를 영어 한 줄로 요약', '‘기계 번역’ 표시 포함'], '#10'] },
+    { color: '#3a8f5c', t: '장소 상세 화면', s: ['영업시간·휴무 + 최종 확인일', '현지인 추천 표시'],
+      r: ['영업 정보를 해석할 수 없음', '‘브레이크타임’ ‘휴무’ ‘최종 확인일’ 등', '한글 표기를 읽지 못해 지금 열었는지', '모름 → 헛걸음 위험 (비 오는 날 더 큼)'],
+      a: ['외국어 모드 ③ 영업 정보 영문', ['휴무·브레이크타임 뜻을 영어로', '‘최종 확인일’도 영문 날짜로'], '#10'] },
+    { color: '#1f7a8c', t: '언제 출발? (택시)', s: ['새 출발 시각 · 이동 시간', '비 오는 날 택시로 이동'],
+      r: ['기사님께 목적지를 설명 못 함', '택시를 타도 한국어로 목적지를', '말할 수 없음 (자유 의견 2건: “택시', '기사님과 말이 통하지 않아…”)'],
+      a: ['택시 기사님께 보여 주기', ['목적지를 한글 큰 글씨로 표시', '화면을 기사님께 그대로 보여 줌'], '#10'] },
+    { color: '#1f7a8c', t: '언제 출발? (버스)', s: ['노선 · 정류장 · 도착 시각', '버스로 이동하는 경우'],
+      r: ['버스 노선을 영어로 찾을 수 없음', '정류장·노선 정보가 한국어뿐 (자유', '의견 2건: “Bus route information in', 'English was hard to find.”)'],
+      a: ['버스 노선 영문 안내', ['노선·정류장을 영어로 표시', '‘나중에’ 기능 #2를 앞당김'], '#2'] }
+  ];
+
+  rows.forEach(function (row, i) {
+    var y = Y0 + i * STEP, cy = y + RH / 2;
+    // 메인 화면
+    el('rect', { x: MX, y: y, width: MW, height: RH, rx: 12, fill: '#fff', stroke: RED, 'stroke-width': 4 });
+    el('rect', { x: MX, y: y, width: 8, height: RH, rx: 4, fill: row.color });
+    txt(MX + 22, y + 32, row.t, 14.5, 700);
+    row.s.forEach(function (s, j) { txt(MX + 22, y + 56 + j * 16, s, 12, 400, '#5f6b76'); });
+    el('circle', { cx: MX + MW - 4, cy: y + 4, r: 12, fill: RED, stroke: '#fff', 'stroke-width': 2 });
+    txt(MX + MW - 4, y + 9, String(i + 1), 13, 700, '#fff', 'middle');
+    // 화면 → 빨간 설명
+    el('line', { x1: MX + MW, y1: cy, x2: CX, y2: cy, stroke: RED, 'stroke-width': 2 });
+    el('rect', { x: CX, y: y, width: CW, height: RH, rx: 10, fill: '#fdeeee', stroke: RED, 'stroke-width': 2 });
+    el('circle', { cx: CX + 20, cy: y + 22, r: 12, fill: RED });
+    txt(CX + 20, y + 27, String(i + 1), 14, 700, '#fff', 'middle');
+    txt(CX + 40, y + 27, row.r[0], 13.5, 700, RED);
+    row.r.slice(1).forEach(function (s, j) { txt(CX + 14, y + 50 + j * 16, s, 12, 400, '#1f2933'); });
+    // 빨간 설명 → 추가 메뉴 (보라 점선)
+    el('line', { x1: CX + CW, y1: cy, x2: AX, y2: cy, stroke: PUR, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'marker-end': 'url(#arr3)' });
+    el('rect', { x: AX, y: y, width: AW, height: RH, rx: 12, fill: '#fff', stroke: PUR, 'stroke-width': 2.2, 'stroke-dasharray': '6 5' });
+    txt(AX + 12, y + 30, row.a[0], 13.5, 700, '#4b3578');
+    row.a[1].forEach(function (s, j) { txt(AX + 12, y + 54 + j * 16, s, 11.5, 400, '#5f6b76'); });
+    var bw = row.a[2].length > 3 ? 46 : 36;
+    el('rect', { x: AX + AW - bw - 10, y: y + RH - 30, width: bw, height: 20, rx: 10, fill: '#fff', stroke: PUR, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    txt(AX + AW - bw / 2 - 10, y + RH - 16, row.a[2], 11.5, 700, PUR, 'middle');
+    // 다음 화면으로
+    if (i < rows.length - 1) {
+      el('line', { x1: MX + MW / 2, y1: y + RH, x2: MX + MW / 2, y2: y + STEP, stroke: '#6b7885', 'stroke-width': 2, 'marker-end': 'url(#arr2)' });
+      if (i === 3) txt(MX + MW / 2 + 12, y + RH + 17, '택시로 이동', 12, 600, '#44505b');
+      if (i === 4) txt(MX + MW / 2 + 12, y + RH + 17, '또는 버스로 이동', 12, 600, '#44505b');
+    }
+  });
+  var ey = Y0 + rows.length * STEP - 8;
+  el('rect', { x: MX, y: ey + 10, width: 607, height: 50, rx: 25, fill: '#1f2933' });
+  txt(MX + 303, ey + 40, '새 메뉴가 있으면 여기까지 막히지 않고 도달할 수 있음 (가설)', 13.5, 700, '#fff', 'middle');
 })();
 </script>
 </body>
