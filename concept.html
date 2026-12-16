@@ -21,7 +21,18 @@
   header { background: #fff; border-bottom: 1px solid var(--line); }
   .top { max-width: 1240px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
   .logo { display: flex; align-items: center; gap: 12px; }
-  .dami { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+  .av { width: 52px; height: 48px; flex: none; display: block; }
+  .hero { grid-column: 1 / -1; display: grid; gap: 20px 28px; grid-template-columns: 1fr; align-items: center; }
+  @media (min-width: 1000px) { .hero { grid-template-columns: 210px 1fr; } }
+  .hero .big-av { width: 200px; height: 184px; margin: 0 auto; background: radial-gradient(circle at 50% 70%, #E3F1F4 0%, #F4F7F8 70%); border-radius: 24px; }
+  .hero h3 { margin: 0 0 4px; font-size: 20px; }
+  .hero p { margin: 4px 0; font-size: 14.5px; }
+  .hero ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  .faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .face { border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 12px; text-align: center; background: var(--mist); }
+  .face .av { width: 96px; height: 88px; margin: 0 auto 4px; }
+  .face b { display: block; font-size: 14px; }
+  .face span { font-size: 12.5px; color: var(--muted); display: block; line-height: 1.45; }
   .logo h1 { margin: 0; font-size: 22px; line-height: 1.2; }
   .logo small { color: var(--muted); font-size: 13px; }
   .promise { flex: 1 1 320px; font-size: 16px; font-weight: 600; }
@@ -74,8 +85,8 @@
   .checked.old { color: var(--orange-ink); font-weight: 700; }
 
   /* 담이 말풍선 */
-  .say { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
-  .say .dami { width: 36px; height: 36px; font-size: 16px; }
+  .say { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; }
+  .say .av { width: 40px; height: 37px; }
   .bubble { background: var(--mist); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; padding: 10px 14px; font-size: 16px; }
   .bubble small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; font-weight: 700; }
   .bubble.alertb { background: var(--orange-soft); border-color: var(--orange); }
@@ -89,11 +100,59 @@
 </style>
 </head>
 <body>
+<!-- 담이 캐릭터 그림 (표정별) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="d-shape">
+      <ellipse cx="60" cy="101" rx="34" ry="6" fill="#000" opacity=".12"/>
+      <path d="M22,72 C16,44 34,22 62,22 C92,22 106,46 98,72 C94,90 80,98 60,98 C40,98 26,90 22,72 Z" fill="#46555F"/>
+      <ellipse cx="44" cy="40" rx="15" ry="7" transform="rotate(-25 44 40)" fill="#5E707C" opacity=".85"/>
+      <g fill="#36434B"><circle cx="80" cy="34" r="2.2"/><circle cx="90" cy="56" r="1.8"/><circle cx="30" cy="62" r="2"/><circle cx="72" cy="88" r="2.2"/><circle cx="46" cy="90" r="1.6"/><circle cx="92" cy="74" r="1.5"/><circle cx="57" cy="30" r="1.4"/></g>
+      <path d="M62,22 C58,10 70,3 82,6 C82,16 72,22 62,22 Z" fill="#1F7A8C"/>
+      <path d="M62,22 C66,16 72,11 78,9" stroke="#14596A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- 평소 -->
+    <symbol id="d-base" viewBox="-5 0 130 110">
+      <use href="#d-shape"/>
+      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
+      <circle cx="47" cy="59" r="2.4" fill="#1F2933"/><circle cx="77" cy="59" r="2.4" fill="#1F2933"/>
+      <path d="M52,73 Q61,80 70,73" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 비가 올 때: 주황 우산 -->
+    <symbol id="d-rain" viewBox="-5 0 130 110">
+      <use href="#d-shape"/>
+      <path d="M22,24 Q61,-12 100,24 Q91,18 81,24 Q71,18 61,24 Q51,18 41,24 Q31,18 22,24 Z" fill="#E07A1F"/>
+      <path d="M61,6 L61,2" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
+      <circle cx="46" cy="60" r="2.4" fill="#1F2933"/><circle cx="76" cy="60" r="2.4" fill="#1F2933"/>
+      <path d="M54,74 L68,74" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#7FB8C4"><path d="M8,34 q3,5 0,8 q-3,-3 0,-8z"/><path d="M114,44 q3,5 0,8 q-3,-3 0,-8z"/><path d="M4,66 q3,5 0,8 q-3,-3 0,-8z"/><path d="M118,76 q3,5 0,8 q-3,-3 0,-8z"/></g>
+    </symbol>
+    <!-- 정보가 오래됐거나 모를 때: 갸웃 -->
+    <symbol id="d-think" viewBox="-5 0 130 110">
+      <use href="#d-shape"/>
+      <circle cx="46" cy="58" r="5.2" fill="#F4F7F8"/><circle cx="76" cy="58" r="5.2" fill="#F4F7F8"/>
+      <circle cx="48" cy="57" r="2.4" fill="#1F2933"/><circle cx="78" cy="57" r="2.4" fill="#1F2933"/>
+      <path d="M69,47 L83,44" stroke="#F4F7F8" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M53,74 q4,-4 8,0 t8,0" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <text x="104" y="34" font-size="24" font-weight="800" fill="#B45309" font-family="inherit">?</text>
+    </symbol>
+    <!-- 출발할 때: 깃발 -->
+    <symbol id="d-go" viewBox="-5 0 130 110">
+      <use href="#d-shape"/>
+      <path d="M40,60 Q46,52 52,60" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M70,60 Q76,52 82,60" stroke="#F4F7F8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M50,70 Q61,82 72,70 Z" fill="#F4F7F8"/>
+      <path d="M108,92 L108,40" stroke="#1F2933" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M108,42 L124,49 L108,57 Z" fill="#1F7A8C"/>
+    </symbol>
+  </defs>
+</svg>
 <header>
   <div class="top">
     <div class="logo">
-      <div class="dami" aria-hidden="true">담</div>
-      <div><h1>제주 길잡이</h1><small>안내자 담이 · 가칭</small></div>
+      <svg class="av" aria-hidden="true"><use href="#d-base" width="100%" height="100%"/></svg>
+      <div><h1>제주 길잡이</h1><small>안내자 담이 · 앱 이름은 가칭</small></div>
     </div>
     <div class="promise">비가 오거나 계획이 틀어져도, 오늘 몇 시에 어디로 갈지 바로 정해 드려요.</div>
     <div class="kw"><span>차분한</span><span>간결한</span><span>믿음직한</span></div>
@@ -101,6 +160,26 @@
 </header>
 
 <main>
+  <!-- 담이 소개 -->
+  <section class="hero" aria-labelledby="h-char">
+    <svg class="big-av" role="img" aria-label="담이: 돌담 돌멩이 캐릭터"><use href="#d-base" width="100%" height="100%"/></svg>
+    <div>
+      <h2 id="h-char">안내 캐릭터 — 담이</h2>
+      <h3>제주 돌담 돌멩이 길잡이</h3>
+      <p>둥글둥글한 현무암 돌멩이 한 개. 머리의 <b style="color:var(--teal)">청록 잎 한 장</b>이 길잡이 표시입니다. 팔다리가 없고 말수가 적어서, 화면의 숫자와 버튼을 가리지 않습니다.</p>
+      <ul>
+        <li><b>쓰는 곳:</b> 담이의 안내 문구 옆, 빈 화면, 불러오는 중. 버튼이나 카드 위에서는 작게(40px 안팎)만 둡니다.</li>
+        <li><b>표정은 4가지:</b> 상황이 바뀔 때만 표정을 바꿉니다. 움직임·소리는 1차에 넣지 않습니다.</li>
+      </ul>
+      <div class="faces">
+        <div class="face"><svg class="av"><use href="#d-base" width="100%" height="100%"/></svg><b>평소</b><span>일정과 출발 시각을 알려 줄 때</span></div>
+        <div class="face"><svg class="av"><use href="#d-rain" width="100%" height="100%"/></svg><b>비가 올 때</b><span>주황 우산. 날씨 알림과 대체 코스</span></div>
+        <div class="face"><svg class="av"><use href="#d-think" width="100%" height="100%"/></svg><b>확인이 필요할 때</b><span>정보가 오래됐거나 모를 때. 아는 척하지 않기</span></div>
+        <div class="face"><svg class="av"><use href="#d-go" width="100%" height="100%"/></svg><b>출발!</b><span>일정을 확정하고 출발 시각을 알릴 때</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 1열: 색 -->
   <section aria-labelledby="h-color">
     <h2 id="h-color">어울리는 색 4가지</h2>
@@ -156,11 +235,11 @@
   <section aria-labelledby="h-voice">
     <h2 id="h-voice">담이의 안내 문구</h2>
     <div class="stack">
-      <div class="say"><div class="dami">담</div><div class="bubble"><small>평소</small>다음 일정은 10시 카페예요. 9:10에 출발하세요.</div></div>
-      <div class="say"><div class="dami">담</div><div class="bubble alertb"><small>비가 올 때</small>오늘 비 예보가 있어요. 야외 일정 2곳을 실내로 바꿀까요?</div></div>
-      <div class="say"><div class="dami">담</div><div class="bubble"><small>대체 코스</small>같은 지역 실내 코스예요. 이동 시간은 12분 늘어요.</div></div>
-      <div class="say"><div class="dami">담</div><div class="bubble alertb"><small>정보가 오래됐을 때</small>영업시간을 확인한 지 2주가 지났어요. 전화로 확인해 보세요.</div></div>
-      <div class="say"><div class="dami">담</div><div class="bubble"><small>정보를 모를 때</small>이 장소의 휴무일은 아직 확인하지 못했어요.</div></div>
+      <div class="say"><svg class="av"><use href="#d-base" width="100%" height="100%"/></svg><div class="bubble"><small>평소</small>다음 일정은 10시 카페예요. 9:10에 출발하세요.</div></div>
+      <div class="say"><svg class="av"><use href="#d-rain" width="100%" height="100%"/></svg><div class="bubble alertb"><small>비가 올 때</small>오늘 비 예보가 있어요. 야외 일정 2곳을 실내로 바꿀까요?</div></div>
+      <div class="say"><svg class="av"><use href="#d-go" width="100%" height="100%"/></svg><div class="bubble"><small>대체 코스</small>같은 지역 실내 코스예요. 이동 시간은 12분 늘어요.</div></div>
+      <div class="say"><svg class="av"><use href="#d-think" width="100%" height="100%"/></svg><div class="bubble alertb"><small>정보가 오래됐을 때</small>영업시간을 확인한 지 2주가 지났어요. 전화로 확인해 보세요.</div></div>
+      <div class="say"><svg class="av"><use href="#d-think" width="100%" height="100%"/></svg><div class="bubble"><small>정보를 모를 때</small>이 장소의 휴무일은 아직 확인하지 못했어요.</div></div>
     </div>
 
     <h2 style="margin-top:20px">이렇게는 말하지 않아요</h2>
