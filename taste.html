@@ -195,9 +195,9 @@
     if (!on) return;
     $("aibtn").onclick = async () => {
       const btn = $("aibtn"), txt = $("aitext");
-      btn.disabled = true; btn.textContent = "담이가 코스를 짜고 있어요…"; txt.textContent = "잠시만 기다려 주세요.";
+      btn.disabled = true; btn.textContent = "추천을 고르는 중…"; txt.textContent = "AI가 답을 쓰는 동안 잠시만 기다려 주세요."; btn.setAttribute("aria-busy", "true");
       const r = await ai.ask(ans, OREUMS, list);
-      btn.disabled = false; btn.textContent = "AI 추천 다시 받기";
+      btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "AI 추천 다시 받기";
       if (!r.ok) { txt.textContent = ai.MESSAGE[r.why] || ai.MESSAGE.network; return; }
       let box = document.querySelector("#stage .reslist");
       if (!box) { $("ai").insertAdjacentHTML("afterend", `<div class="reslist"></div>`); box = document.querySelector("#stage .reslist"); }
