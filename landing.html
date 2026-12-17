@@ -93,6 +93,14 @@
     .feats { grid-template-columns:repeat(2,1fr); }
     section { padding:64px 0; }
   }
+  .shots { display:grid; gap:28px; justify-items:center; align-items:start; }
+  .shot { margin:0; width:100%; max-width:340px; }
+  .shot img { display:block; width:100%; height:auto; border-radius:20px; border:1px solid var(--line); box-shadow:0 10px 30px rgba(31,41,51,.10); background:#fff; }
+  .shot img.tall { aspect-ratio:390/914; height:auto; object-fit:cover; object-position:top; }
+  .shot figcaption { margin-top:12px; text-align:center; }
+  .shot figcaption b { display:block; font-size:1.05rem; }
+  .shot figcaption span { display:block; color:var(--mute); font-size:.92rem; }
+  @media (min-width:760px) { .shots { grid-template-columns:repeat(2, minmax(0,340px)); justify-content:center; gap:48px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
@@ -112,7 +120,7 @@
 <div class="wrap">
   <header class="site">
     <a class="brand" href="landing.html"><svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg>제주 길잡이</a>
-    <a class="btn ghost small" href="taste.html">추천 받기</a>
+    <a class="btn ghost small" href="taste.html">지금 써 보기</a>
   </header>
 </div>
 
@@ -124,7 +132,7 @@
         <h1>취향에 맞는 제주 오름, <em>질문 네 개</em>면 골라 드려요.</h1>
         <p class="lead">누구와 가는지, 얼마나 걸을지, 시간은 얼마나 있는지, 어떤 풍경을 보고 싶은지만 알려 주세요. 오름 3곳과 추천 이유를 보여 드려요.</p>
         <div class="cta">
-          <a class="btn primary" href="taste.html">내 취향으로 추천 받기</a>
+          <a class="btn primary" href="taste.html">지금 써 보기</a>
           <a class="btn ghost" href="index.html">오름 23곳 둘러보기</a>
         </div>
         <p class="note">로그인이나 설치 없이 바로 쓸 수 있어요.</p>
@@ -140,7 +148,25 @@
     </div>
   </div>
 
-  <section class="alt" id="how">
+  <section class="alt" id="feature">
+    <div class="wrap">
+      <h2>취향만 고르면 오름 3곳을 추천해 드려요.</h2>
+      <p class="sub">질문에 버튼으로 답하면, 조건에 맞는 오름 3곳이 이미지와 이유와 함께 나와요. 아래는 앱을 직접 실행해서 캡처한 화면이에요.</p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/landing/taste-question.png" width="780" height="1520" alt="취향 입력 화면. 4번째 질문 '어떤 풍경을 보고 싶나요?'에서 '일출이나 노을'을 고른 모습. 아래에 '추천 받기' 버튼이 있다." loading="lazy">
+          <figcaption><b>① 취향 입력</b><span>질문 네 개에 한 화면씩 답해요. 마지막에 '추천 받기'를 누르면 돼요.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img class="tall" src="images/landing/taste-result.png" width="780" height="2320" alt="추천 결과 화면. '3곳을 골랐어요.' 아래에 고른 조건과 첫 번째 추천인 두산봉 카드가 이미지, 오르는 시간 15분, 난이도 쉬움, 추천 이유와 함께 보인다." loading="lazy">
+          <figcaption><b>② 추천 결과</b><span>3곳이 이미지, 오르는 시간, 난이도, 추천 이유와 함께 나와요.</span></figcaption>
+        </figure>
+      </div>
+      <div class="cta" style="justify-content:center;margin-top:28px"><a class="btn primary" href="taste.html">지금 써 보기</a></div>
+    </div>
+  </section>
+
+  <section id="how">
     <div class="wrap">
       <h2>쓰는 방법은 세 단계예요.</h2>
       <p class="sub">버튼만 누르면 되고, 한 화면에 질문은 하나씩 나와요.</p>
@@ -152,9 +178,9 @@
     </div>
   </section>
 
-  <section id="sample">
+  <section class="alt" id="sample">
     <div class="wrap">
-      <h2>이런 결과가 나와요.</h2>
+      <h2>3곳은 이렇게 나란히 나와요.</h2>
       <p class="sub">앱에서 아래 조건으로 실제로 받은 추천이에요.</p>
       <span class="sumline">둘이서 · 짧게 · 반나절 이상 · 일출이나 노을</span>
       <div class="cards">
@@ -174,7 +200,7 @@
     </div>
   </section>
 
-  <section class="alt" id="why">
+  <section id="why">
     <div class="wrap">
       <h2>이런 점이 달라요.</h2>
       <p class="sub">많이 보여 주기보다, 지금 고를 수 있게 줄여 드려요.</p>
@@ -187,7 +213,7 @@
     </div>
   </section>
 
-  <section id="honest">
+  <section class="alt" id="honest">
     <div class="wrap">
       <h2>미리 알려 드릴게요.</h2>
       <div class="honest">
@@ -206,7 +232,7 @@
       <div class="say"><svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg></div>
       <h2>오늘 갈 오름, 같이 골라 볼까요.</h2>
       <p class="sub" style="margin:0 auto 22px">질문은 네 개예요.</p>
-      <a class="btn primary" href="taste.html">내 취향으로 추천 받기</a>
+      <a class="btn primary" href="taste.html">지금 써 보기</a>
     </div>
   </div>
 </main>
