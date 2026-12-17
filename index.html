@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제주 오름 6곳 소개</title>
+<title>제주 오름 23곳 모음</title>
 <style>
   :root {
     --bg: #f4f1ea;
@@ -12,6 +12,7 @@
     --muted: #5d6b62;
     --accent: #2f6b4f;
     --line: #e1ddd0;
+    --warn: #8a4b00;
   }
   * { box-sizing: border-box; }
   body {
@@ -20,110 +21,156 @@
     color: var(--ink);
     font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     line-height: 1.7;
+    word-break: keep-all;
   }
-  header {
-    background: var(--accent);
-    color: #fff;
-    padding: 56px 20px 44px;
-    text-align: center;
-  }
+  header { background: var(--accent); color: #fff; padding: 56px 20px 44px; text-align: center; }
   header h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.4rem); }
   header p { margin: 0 auto; max-width: 560px; opacity: .92; }
-  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 8px; }
+  main { max-width: 860px; margin: 0 auto; padding: 22px 16px 8px; }
+
+  .filters { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+  .flabel { width: 64px; flex: none; color: var(--muted); font-size: .9rem; }
+  .chip {
+    min-height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: .95rem;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+  .fbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  #count { font-weight: 700; }
+  .reset { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
   .grid { display: grid; gap: 18px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px 22px 18px;
-  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 18px; }
   .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .num {
-    background: var(--accent); color: #fff; border-radius: 999px;
-    width: 28px; height: 28px; display: inline-flex;
-    align-items: center; justify-content: center; font-size: .85rem; flex: none;
-  }
+  .num { background: var(--accent); color: #fff; border-radius: 999px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; flex: none; }
   .card h2 { margin: 0; font-size: 1.35rem; }
   .elev { margin-left: auto; color: var(--accent); font-weight: 700; }
+  .summary { margin: 8px 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .tags li { background: #eaf2ed; color: #1f4d38; border-radius: 999px; padding: 2px 10px; font-size: .88rem; }
+  .tags li.rain-ok { background: #e3f0f7; color: #14506b; }
+  .tags li.rain-no { background: #fff0dc; color: var(--warn); }
   dl { margin: 14px 0 0; display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; }
   dt { color: var(--muted); font-size: .9rem; }
   dd { margin: 0; }
   .story { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
-  .guide {
-    margin: 12px 0 0; padding: 10px 12px; border-radius: 8px;
-    background: #fff6e0; font-size: .92rem;
-  }
+  .guide { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff6e0; font-size: .92rem; }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 28px 20px; text-align: center; }
+  .empty p { margin: 0 0 10px; }
   footer { max-width: 860px; margin: 0 auto; padding: 18px 16px 48px; color: var(--muted); font-size: .88rem; }
   @media (max-width: 520px) {
     dl { grid-template-columns: 1fr; gap: 0; }
     dt { margin-top: 8px; }
+    .flabel { width: 100%; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>제주 오름 6곳 소개</h1>
-  <p>제주에는 360여 개의 오름(작은 화산체)이 있습니다. 그중 풍경과 이야기가 뚜렷한 여섯 곳을 골랐습니다.</p>
+  <h1>제주 오름 23곳 모음</h1>
+  <p>제주에는 360여 개의 오름(작은 화산체)이 있습니다. 그중 풍경과 이야기가 뚜렷하고 찾아가기 쉬운 스물세 곳을 골랐습니다.</p>
 </header>
 
 <main>
+  <section class="filters" aria-label="오름 고르기">
+    <div class="frow" data-key="region"><span class="flabel">지역</span></div>
+    <div class="frow" data-key="difficulty"><span class="flabel">난이도</span></div>
+    <div class="frow" data-key="companion"><span class="flabel">동행</span></div>
+    <div class="frow" data-key="tag"><span class="flabel">분위기</span></div>
+    <div class="frow" data-key="rain"><span class="flabel">날씨</span></div>
+    <div class="fbar"><span id="count" aria-live="polite"></span><button class="reset" id="reset" type="button">조건 모두 지우기</button></div>
+  </section>
   <div class="grid" id="list"></div>
 </main>
 
 <footer>
   높이와 걷는 시간은 자료와 걸음 속도에 따라 다소 차이가 있는 대략적인 값입니다.
-  방문 전에 탐방 가능 여부(예약제·입산 통제 등)를 확인하세요.
+  7번부터의 오름은 일반적으로 알려진 정보를 바탕으로 정리한 값이라 확인이 필요합니다.
+  방문 전에 탐방 가능 여부(예약제·입산 통제 등)와 날씨를 확인하세요.
 </footer>
 
 <script>
   // 데이터는 oreums.json과 같은 내용입니다. 파일로 직접 열어도 보이도록 여기에 넣어 두었습니다.
-  const OREUMS = [
-    { id: 1, name: "성산일출봉", location: "서귀포시 성산읍 성산리 (제주 동쪽 끝)", elevationM: 182, baseHeightM: null,
-      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 1시간)",
-      bestSeason: "겨울~초봄 (맑은 날 일출, 주변 유채꽃은 4월)",
-      story: "바닷속 화산 폭발로 솟아난 거대한 성곽 같은 봉우리로, 2007년 유네스코 세계자연유산에 등재되었습니다.", guide: null },
-    { id: 2, name: "새별오름", location: "제주시 애월읍 봉성리", elevationM: 519, baseHeightM: 119,
-      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 40~60분)",
-      bestSeason: "가을 (억새), 이른 봄 (정월대보름 들불축제)",
-      story: "해 질 무렵 외롭게 빛나는 샛별 같다고 해서 이름이 붙었고, 고려 말 최영 장군이 목호(몽골 세력)를 물리친 전투지로도 전해집니다.", guide: null },
-    { id: 3, name: "다랑쉬오름", location: "제주시 구좌읍 세화리", elevationM: 382, baseHeightM: 227,
-      walkingTime: "정상까지 편도 약 20~30분 (왕복 약 40~50분)",
-      bestSeason: "가을 (억새), 봄 (신록)",
-      story: "둥근 분화구가 달처럼 보여 '달랑쉬', 한자로 월랑봉(月郞峰)이라 불리며 '오름의 여왕'이라는 별명이 있습니다.", guide: null },
-    { id: 4, name: "용눈이오름", location: "제주시 구좌읍 종달리", elevationM: 248, baseHeightM: 88,
-      walkingTime: "정상까지 편도 약 15~20분 (왕복 약 30~40분)",
-      bestSeason: "가을 (억새), 일출·일몰 무렵",
-      story: "용이 누워 있는 모양 같다고 해서 이름이 붙었고, 부드러운 능선 덕분에 사진가들이 즐겨 찾는 오름입니다.",
-      guide: "정상부 초지와 억새를 보호하기 위해 지정된 탐방로를 벗어나지 말고, 쓰레기는 되가져가세요. 비 온 뒤에는 길이 미끄러우니 운동화를 신고, 방문 전에 탐방 가능 여부를 확인하세요." },
-    { id: 5, name: "따라비오름", location: "서귀포시 표선면 가시리", elevationM: 342, baseHeightM: 107,
-      walkingTime: "능선을 한 바퀴 도는 데 약 1시간 (정상까지 편도 약 20~30분)",
-      bestSeason: "가을 (억새)",
-      story: "세 개의 분화구가 이어진 독특한 모양이며, 이름은 '땅하라비(땅 할아버지)'에서 왔다는 설이 전해집니다.", guide: null },
-    { id: 6, name: "아부오름", location: "제주시 구좌읍 송당리", elevationM: 301, baseHeightM: 51,
-      walkingTime: "정상까지 편도 약 10~15분 (분화구 둘레까지 돌면 약 30분)",
-      bestSeason: "가을 (억새), 봄·여름 (푸른 초원과 삼나무)",
-      story: "움푹 팬 둥근 분화구 안에 삼나무가 원형으로 둘러선 모습이 독특하며, 이름은 '아버지 오름'을 뜻한다는 설이 전해집니다.", guide: null }
-  ];
+  const DATA = {"title":"제주 오름 23곳 모음","intro":"제주에는 360여 개의 오름(작은 화산체)이 있습니다. 그중 풍경과 이야기가 뚜렷하고 찾아가기 쉬운 스물세 곳을 골랐습니다.","note":"높이와 걷는 시간은 자료와 걸음 속도에 따라 다소 차이가 있는 대략적인 값입니다. 방문 전에 탐방 가능 여부(예약제·입산 통제 등)를 확인하세요.","fieldGuide":{"region":"동·서·남·북·중산간 중 하나. 행정구역과 접근 도로를 기준으로 한 편의 분류이며, 해안 마을 가까이는 방향으로, 내륙 지대는 \u0027중산간\u0027으로 나눴습니다.","climbMinutes":"대표 코스로 정상(또는 대표 전망 지점)까지 가는 편도 시간의 대략값(분). 둘레길형은 한 바퀴 시간입니다.","difficulty":"쉬움(약 20분 이하이고 완만) / 보통(20분 이상이거나 가파른 계단·경사) / 어려움(길고 가파름). 이번 목록의 오름은 대부분 짧아 \u0027어려움\u0027에 해당하는 곳이 없습니다.","companions":"혼자·커플·가족·친구 중 어울리는 동행. 가족은 걷기 쉽고 안전한 곳 위주입니다.","moodTags":"분위기 태그: 일출, 노을, 억새, 숲길, 바다 전망, 능선, 분화구, 초원, 습지, 사진 명소, 한라산 전망, 산책로, 사찰","rainyDay":"ok가 true이면 가벼운 비에도 갈 만한 곳, false이면 미끄러움·시야·통제 때문에 비 오는 날은 권하지 않는 곳입니다. note에 이유를 적었습니다.","newEntries":"7번부터는 이번에 추가한 오름입니다. 이 오름들의 story와 guide는 비워 두었고, 값은 일반적으로 알려진 대략적인 정보라 방문 전에 확인이 필요합니다."},"oreums":[{"id":1,"name":"성산일출봉","region":"동","location":"서귀포시 성산읍 성산리 (제주 동쪽 끝)","elevationM":182,"baseHeightM":null,"climbMinutes":25,"walkingTime":"정상까지 편도 약 20~30분 (왕복 약 1시간)","difficulty":"보통","companions":["커플","가족","친구","혼자"],"moodTags":["일출","바다 전망","사진 명소"],"rainyDay":{"ok":true,"note":"정비된 계단길이라 갈 수 있지만, 기상이 나쁘면 입장이 통제될 수 있어요."},"summary":"바다에서 솟은 성곽 같은 봉우리, 정상에서 일출과 분화구를 함께 보는 제주의 상징","bestSeason":"겨울~초봄 (맑은 날 일출, 주변 유채꽃은 4월)","story":"바닷속 화산 폭발로 솟아난 거대한 성곽 같은 봉우리로, 2007년 유네스코 세계자연유산에 등재되었습니다.","guide":null},{"id":2,"name":"새별오름","region":"서","location":"제주시 애월읍 봉성리","elevationM":519,"baseHeightM":119,"climbMinutes":25,"walkingTime":"정상까지 편도 약 20~30분 (왕복 약 40~60분)","difficulty":"보통","companions":["커플","친구","가족","혼자"],"moodTags":["억새","노을","능선","사진 명소"],"rainyDay":{"ok":false,"note":"풀이 젖으면 경사가 미끄럽고 바람이 세서 비 오는 날은 권하지 않아요."},"summary":"가을 억새와 해 질 녘 노을로 유명한, 서쪽 들판의 시원한 오름","bestSeason":"가을 (억새), 이른 봄 (정월대보름 들불축제)","story":"해 질 무렵 외롭게 빛나는 샛별 같다고 해서 이름이 붙었고, 고려 말 최영 장군이 목호(몽골 세력)를 물리친 전투지로도 전해집니다.","guide":null},{"id":3,"name":"다랑쉬오름","region":"동","location":"제주시 구좌읍 세화리","elevationM":382,"baseHeightM":227,"climbMinutes":25,"walkingTime":"정상까지 편도 약 20~30분 (왕복 약 40~50분)","difficulty":"보통","companions":["커플","친구","혼자"],"moodTags":["억새","분화구","능선"],"rainyDay":{"ok":false,"note":"정상 오르막 계단과 흙길이 젖으면 미끄럽고, 비가 오면 분화구 풍경도 잘 보이지 않아요."},"summary":"달처럼 둥글고 깊은 분화구가 인상적인 \u0027오름의 여왕\u0027","bestSeason":"가을 (억새), 봄 (신록)","story":"둥근 분화구가 달처럼 보여 \u0027달랑쉬\u0027, 한자로 월랑봉(月郞峰)이라 불리며 \u0027오름의 여왕\u0027이라는 별명이 있습니다.","guide":null},{"id":4,"name":"용눈이오름","region":"동","location":"제주시 구좌읍 종달리","elevationM":248,"baseHeightM":88,"climbMinutes":17,"walkingTime":"정상까지 편도 약 15~20분 (왕복 약 30~40분)","difficulty":"쉬움","companions":["커플","친구","혼자","가족"],"moodTags":["억새","능선","일출","노을"],"rainyDay":{"ok":false,"note":"비 온 뒤에는 길이 미끄러워요. 가신다면 운동화를 신고 지정된 탐방로만 이용하세요."},"summary":"부드러운 능선을 따라 걷는, 사진가들이 즐겨 찾는 오름","bestSeason":"가을 (억새), 일출·일몰 무렵","story":"용이 누워 있는 모양 같다고 해서 이름이 붙었고, 부드러운 능선 덕분에 사진가들이 즐겨 찾는 오름입니다.","guide":"정상부 초지와 억새를 보호하기 위해 지정된 탐방로를 벗어나지 말고, 쓰레기는 되가져가세요. 비 온 뒤에는 길이 미끄러우니 운동화를 신고, 방문 전에 탐방 가능 여부를 확인하세요."},{"id":5,"name":"따라비오름","region":"중산간","location":"서귀포시 표선면 가시리","elevationM":342,"baseHeightM":107,"climbMinutes":25,"walkingTime":"능선을 한 바퀴 도는 데 약 1시간 (정상까지 편도 약 20~30분)","difficulty":"보통","companions":["커플","친구","혼자"],"moodTags":["억새","분화구","능선"],"rainyDay":{"ok":false,"note":"능선이 길고 흙길이 젖으면 미끄러워요. 안개가 끼면 풍경도 잘 안 보여요."},"summary":"세 개의 분화구와 부드러운 능선이 이어진 가을 억새의 오름","bestSeason":"가을 (억새)","story":"세 개의 분화구가 이어진 독특한 모양이며, 이름은 \u0027땅하라비(땅 할아버지)\u0027에서 왔다는 설이 전해집니다.","guide":null},{"id":6,"name":"아부오름","region":"중산간","location":"제주시 구좌읍 송당리","elevationM":301,"baseHeightM":51,"climbMinutes":12,"walkingTime":"정상까지 편도 약 10~15분 (분화구 둘레까지 돌면 약 30분)","difficulty":"쉬움","companions":["가족","커플","친구","혼자"],"moodTags":["분화구","초원","사진 명소"],"rainyDay":{"ok":true,"note":"짧고 완만해서 갈 만하지만 풀길이 젖어 신발이 젖을 수 있어요."},"summary":"둥근 분화구 안에 삼나무가 원형으로 둘러선 모습이 독특한 낮은 오름","bestSeason":"가을 (억새), 봄·여름 (푸른 초원과 삼나무)","story":"움푹 팬 둥근 분화구 안에 삼나무가 원형으로 둘러선 모습이 독특하며, 이름은 \u0027아버지 오름\u0027을 뜻한다는 설이 전해집니다.","guide":null},{"id":7,"name":"송악산","region":"남","location":"서귀포시 대정읍 상모리","elevationM":104,"baseHeightM":null,"climbMinutes":60,"walkingTime":"둘레길 한 바퀴 약 1시간","difficulty":"쉬움","companions":["커플","가족","친구","혼자"],"moodTags":["바다 전망","산책로","노을"],"rainyDay":{"ok":true,"note":"평탄한 둘레길이라 갈 수 있지만 바닷바람이 세니 우비를 챙기세요."},"summary":"바다와 산방산, 형제섬을 보며 걷는 해안 둘레길 오름","bestSeason":null,"story":null,"guide":"정상부 출입이 제한될 수 있으니 방문 전에 탐방 가능한 구간을 확인하세요."},{"id":8,"name":"군산오름","region":"남","location":"서귀포시 안덕면 창천리","elevationM":335,"baseHeightM":null,"climbMinutes":20,"walkingTime":"정상까지 편도 약 20분","difficulty":"보통","companions":["커플","친구","혼자"],"moodTags":["바다 전망","한라산 전망","능선"],"rainyDay":{"ok":false,"note":"경사가 가파른 구간이 있어 젖으면 미끄럽고, 비가 오면 전망도 흐려요."},"summary":"산방산과 한라산, 바다를 한눈에 보는 남서쪽의 전망 오름","bestSeason":null,"story":null,"guide":null},{"id":9,"name":"노꼬메오름","region":"중산간","location":"제주시 애월읍 유수암리","elevationM":834,"baseHeightM":null,"climbMinutes":40,"walkingTime":"정상까지 편도 약 40분","difficulty":"보통","companions":["친구","혼자","커플"],"moodTags":["숲길","한라산 전망","능선"],"rainyDay":{"ok":false,"note":"흙길이 길게 이어져 젖으면 미끄럽고, 비가 오면 능선 전망이 없어요."},"summary":"한라산을 바라보며 숲길과 능선을 걷는 중산간의 큰 오름","bestSeason":null,"story":null,"guide":null},{"id":10,"name":"금오름","region":"서","location":"제주시 한림읍 금악리","elevationM":427,"baseHeightM":null,"climbMinutes":12,"walkingTime":"정상까지 편도 약 10~15분","difficulty":"쉬움","companions":["커플","가족","친구","혼자"],"moodTags":["노을","분화구","바다 전망","사진 명소"],"rainyDay":{"ok":true,"note":"짧아서 갈 수 있고, 비가 온 뒤에는 분화구에 물이 고여 풍경이 달라져요. 바람은 세니 주의하세요."},"summary":"분화구에 물이 고이는 날이 많고 노을이 아름다운 서쪽 오름","bestSeason":null,"story":null,"guide":null},{"id":11,"name":"지미봉","region":"동","location":"제주시 구좌읍 종달리","elevationM":166,"baseHeightM":null,"climbMinutes":25,"walkingTime":"정상까지 편도 약 20~30분","difficulty":"보통","companions":["커플","친구","혼자"],"moodTags":["일출","바다 전망","능선"],"rainyDay":{"ok":false,"note":"짧지만 가파른 계단이 이어져 젖으면 미끄러워요."},"summary":"짧지만 가파른 길 끝에서 우도와 성산일출봉을 보는 동쪽 끝 오름","bestSeason":null,"story":null,"guide":null},{"id":12,"name":"높은오름","region":"중산간","location":"제주시 구좌읍 송당리","elevationM":405,"baseHeightM":null,"climbMinutes":30,"walkingTime":"정상까지 편도 약 30분","difficulty":"보통","companions":["친구","커플","혼자"],"moodTags":["억새","능선","노을"],"rainyDay":{"ok":false,"note":"정상부 바람이 세고 흙길이 젖으면 미끄러워요."},"summary":"정상에서 동쪽 오름 군락이 한눈에 보이는 억새 오름","bestSeason":"가을 (억새)","story":null,"guide":null},{"id":13,"name":"백약이오름","region":"중산간","location":"서귀포시 표선면 성읍리","elevationM":357,"baseHeightM":null,"climbMinutes":20,"walkingTime":"정상까지 편도 약 15~20분","difficulty":"쉬움","companions":["커플","친구","가족","혼자"],"moodTags":["억새","분화구","능선"],"rainyDay":{"ok":false,"note":"풀길이 젖으면 미끄럽고, 비가 오면 능선 풍경이 잘 안 보여요."},"summary":"억새와 부드러운 능선, 분화구가 어우러진 동쪽 중산간 오름","bestSeason":"가을 (억새)","story":null,"guide":null},{"id":14,"name":"거문오름","region":"중산간","location":"제주시 조천읍 선흘리","elevationM":456,"baseHeightM":null,"climbMinutes":60,"walkingTime":"정상 코스 약 1시간 (예약한 시간대에 안내를 따라 탐방)","difficulty":"보통","companions":["친구","가족","혼자","커플"],"moodTags":["숲길","사진 명소"],"rainyDay":{"ok":false,"note":"예약제로 운영되고, 기상이 나쁘면 탐방이 통제될 수 있어요. 비 오는 날은 예약 전에 운영 여부를 확인하세요."},"summary":"유네스코 세계자연유산인 용암 지형을 숲길로 걷는 예약제 오름","bestSeason":null,"story":null,"guide":"예약 없이는 탐방할 수 없으니 방문 전에 예약과 운영 시간을 확인하세요."},{"id":15,"name":"물영아리오름","region":"중산간","location":"서귀포시 남원읍 수망리","elevationM":508,"baseHeightM":null,"climbMinutes":30,"walkingTime":"정상 전망대까지 편도 약 20~30분","difficulty":"보통","companions":["가족","커플","혼자","친구"],"moodTags":["숲길","습지","분화구"],"rainyDay":{"ok":true,"note":"숲이 우거져 가벼운 비에도 갈 만하지만, 계단이 젖으면 미끄러우니 조심하세요."},"summary":"분화구에 습지가 있는 숲길 오름, 람사르습지로 등록된 곳","bestSeason":null,"story":null,"guide":null},{"id":16,"name":"어승생악","region":"중산간","location":"제주시 해안동","elevationM":1169,"baseHeightM":null,"climbMinutes":35,"walkingTime":"정상까지 편도 약 30~40분 (왕복 약 1시간 안팎)","difficulty":"보통","companions":["가족","커플","친구","혼자"],"moodTags":["숲길","한라산 전망","산책로"],"rainyDay":{"ok":true,"note":"정비된 길이라 갈 수 있지만, 한라산국립공원 구역이라 기상이 나쁘면 통제될 수 있어요."},"summary":"한라산 가까이에서 숲길을 걸어 오르는 전망 좋은 오름","bestSeason":null,"story":null,"guide":null},{"id":17,"name":"단산","region":"남","location":"서귀포시 안덕면 사계리","elevationM":158,"baseHeightM":null,"climbMinutes":25,"walkingTime":"정상까지 편도 약 20~30분","difficulty":"보통","companions":["커플","친구","혼자"],"moodTags":["바다 전망","한라산 전망"],"rainyDay":{"ok":false,"note":"가파른 계단과 돌길이 젖으면 미끄러워요."},"summary":"산방산 옆에서 바다와 마을을 내려다보는 작은 오름","bestSeason":null,"story":null,"guide":null},{"id":18,"name":"도두봉","region":"북","location":"제주시 도두동","elevationM":65,"baseHeightM":null,"climbMinutes":12,"walkingTime":"정상까지 편도 약 10~15분","difficulty":"쉬움","companions":["가족","커플","친구","혼자"],"moodTags":["바다 전망","산책로"],"rainyDay":{"ok":true,"note":"낮고 길이 정비되어 있어 비 오는 날에도 갈 만해요."},"summary":"공항 가까이에서 바다와 제주 시내를 보는 10분 코스 오름","bestSeason":null,"story":null,"guide":null},{"id":19,"name":"사라봉","region":"북","location":"제주시 건입동","elevationM":148,"baseHeightM":null,"climbMinutes":18,"walkingTime":"정상까지 편도 약 15~20분","difficulty":"쉬움","companions":["가족","커플","친구","혼자"],"moodTags":["노을","바다 전망","산책로"],"rainyDay":{"ok":true,"note":"도심 가까이 있고 길이 정비되어 있어 가벼운 비에는 걸을 만해요."},"summary":"제주시 도심에서 바다와 노을을 보는 산책 오름","bestSeason":null,"story":null,"guide":null},{"id":20,"name":"원당봉","region":"북","location":"제주시 삼양동","elevationM":170,"baseHeightM":null,"climbMinutes":15,"walkingTime":"정상까지 편도 약 15분","difficulty":"쉬움","companions":["가족","커플","혼자","친구"],"moodTags":["산책로","사찰"],"rainyDay":{"ok":true,"note":"길이 짧고 정비되어 있어 가벼운 비에도 갈 만해요."},"summary":"사찰이 가까운 조용한 산책 오름","bestSeason":null,"story":null,"guide":null},{"id":21,"name":"서우봉","region":"북","location":"제주시 조천읍 함덕리","elevationM":111,"baseHeightM":null,"climbMinutes":20,"walkingTime":"정상까지 편도 약 20분 (해안 둘레길을 따라 걸으면 더 길어요)","difficulty":"쉬움","companions":["가족","커플","친구","혼자"],"moodTags":["바다 전망","산책로"],"rainyDay":{"ok":true,"note":"낮고 완만해 갈 만하지만 바닷바람이 세니 주의하세요."},"summary":"함덕 바다를 내려다보며 해안 길을 걷는 낮은 오름","bestSeason":null,"story":null,"guide":null},{"id":22,"name":"두산봉","region":"동","location":"서귀포시 성산읍 시흥리","elevationM":127,"baseHeightM":null,"climbMinutes":15,"walkingTime":"정상까지 편도 약 15분","difficulty":"쉬움","companions":["커플","친구","가족","혼자"],"moodTags":["일출","바다 전망","사진 명소"],"rainyDay":{"ok":false,"note":"풀길이 젖으면 미끄럽고, 비가 오면 성산일출봉과 우도 전망이 흐려요."},"summary":"성산일출봉과 우도를 가까이 바라보는 말미오름","bestSeason":null,"story":null,"guide":null},{"id":23,"name":"우도봉","region":"동","location":"제주시 우도면 연평리","elevationM":132,"baseHeightM":null,"climbMinutes":20,"walkingTime":"정상까지 편도 약 20분 (우도까지는 배편으로 이동)","difficulty":"쉬움","companions":["커플","친구","가족"],"moodTags":["바다 전망","초원","사진 명소"],"rainyDay":{"ok":false,"note":"바람과 파도로 배편이 결항될 수 있고, 풀길이 젖으면 미끄러워요."},"summary":"우도 동쪽에서 바다와 초원을 내려다보는 섬 오름 (배편 필요)","bestSeason":null,"story":null,"guide":"우도에 들어가는 배편의 운항 여부와 시간을 미리 확인하세요."}]};
+  const OREUMS = DATA.oreums;
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uniq = a => [...new Set(a)];
+  const OPTS = {
+    region: ["동", "서", "남", "북", "중산간"],
+    difficulty: ["쉬움", "보통", "어려움"],
+    companion: ["혼자", "커플", "가족", "친구"],
+    tag: uniq(OREUMS.flatMap(o => o.moodTags)),
+    rain: ["비 오는 날 갈 만한 곳만"]
+  };
+  const sel = { region: new Set(), difficulty: new Set(), companion: new Set(), tag: new Set(), rain: new Set() };
 
-  document.getElementById("list").innerHTML = OREUMS.map(o => `
+  document.querySelectorAll(".frow").forEach(row => {
+    const k = row.dataset.key;
+    OPTS[k].forEach(v => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = v; b.setAttribute("aria-pressed", "false");
+      b.onclick = () => {
+        sel[k].has(v) ? sel[k].delete(v) : sel[k].add(v);
+        b.setAttribute("aria-pressed", sel[k].has(v));
+        render();
+      };
+      row.appendChild(b);
+    });
+  });
+  document.getElementById("reset").onclick = resetAll;
+  function resetAll() {
+    Object.values(sel).forEach(s => s.clear());
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    render();
+  }
+
+  // 같은 줄 안에서는 하나라도 맞으면 통과, 줄끼리는 모두 맞아야 통과
+  const any = (set, vals) => set.size === 0 || vals.some(v => set.has(v));
+  const match = o =>
+    any(sel.region, [o.region]) && any(sel.difficulty, [o.difficulty]) &&
+    any(sel.companion, o.companions) && any(sel.tag, o.moodTags) &&
+    (sel.rain.size === 0 || o.rainyDay.ok);
+
+  function card(o) {
+    const rain = o.rainyDay.ok
+      ? `<li class="rain-ok">비 오는 날 가능</li>` : `<li class="rain-no">비 오는 날 비권장</li>`;
+    return `
     <article class="card">
       <div class="card-head">
         <span class="num">${o.id}</span>
         <h2>${esc(o.name)}</h2>
         <span class="elev">해발 ${o.elevationM}m</span>
       </div>
+      <p class="summary">${esc(o.summary)}</p>
+      <ul class="tags">
+        <li>${esc(o.region)}</li><li>${esc(o.difficulty)}</li><li>약 ${o.climbMinutes}분</li>
+        ${o.companions.map(c => `<li>${esc(c)}</li>`).join("")}
+        ${o.moodTags.map(t => `<li>#${esc(t)}</li>`).join("")}
+        ${rain}
+      </ul>
       <dl>
         <dt>위치</dt><dd>${esc(o.location)}</dd>
         <dt>높이</dt><dd>해발 약 ${o.elevationM}m${o.baseHeightM ? ` (오름 자체 높이 약 ${o.baseHeightM}m)` : ""}</dd>
         <dt>걷는 시간</dt><dd>${esc(o.walkingTime)}</dd>
-        <dt>추천 계절</dt><dd>${esc(o.bestSeason)}</dd>
+        <dt>비 오는 날</dt><dd>${esc(o.rainyDay.note)}</dd>
+        ${o.bestSeason ? `<dt>추천 계절</dt><dd>${esc(o.bestSeason)}</dd>` : ""}
       </dl>
-      <p class="story">${esc(o.story)}</p>
+      ${o.story ? `<p class="story">${esc(o.story)}</p>` : ""}
       ${o.guide ? `<p class="guide"><strong>탐방 안내</strong> · ${esc(o.guide)}</p>` : ""}
-    </article>
-  `).join("");
+    </article>`;
+  }
+
+  function render() {
+    const rows = OREUMS.filter(match);
+    document.getElementById("count").textContent = `${rows.length}곳 / 전체 ${OREUMS.length}곳`;
+    document.getElementById("list").innerHTML = rows.length
+      ? rows.map(card).join("")
+      : `<div class="empty"><p>조건에 맞는 오름이 없어요.</p><p>조건을 하나 줄이면 더 보여요.</p><button class="chip" type="button" onclick="resetAll()">조건 모두 지우기</button></div>`;
+  }
+  render();
 </script>
 </body>
 </html>
