@@ -60,6 +60,26 @@
   .ai .ghost:disabled { border-color: var(--line); color: var(--mute); cursor: not-allowed; }
   .tag.ai-tag { background: var(--sea); color: #fff; }
   .course { margin: 6px 0 0; }
+  .facts { display: flex; gap: 8px; margin: 8px 0 4px; }
+  .fact { flex: 1; background: var(--fog); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
+  .fact small { display: block; color: var(--mute); font-weight: 400; font-size: .78rem; line-height: 1.3; }
+  .home { display: block; text-align: center; line-height: 44px; text-decoration: none; }
+  .why.empty { margin: 4px 0 14px; }
+  .copybox { width: 100%; margin: 8px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: .92rem; color: var(--ink); background: #fff; }
+  .actions-gap { height: 4px; }
+  .load { text-align: center; padding: 56px 8px 40px; }
+  .loadmark { width: 96px; margin: 0 auto 14px; animation: bob 1.1s ease-in-out infinite; }
+  .loadmark svg { width: 100%; height: auto; display: block; }
+  .load h1 { font-size: 1.3rem; }
+  .load .hint { color: var(--mute); margin: 6px 0 0; }
+  .dots i { display: inline-block; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: var(--sea); animation: blink 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  .trail { position: relative; height: 4px; max-width: 240px; margin: 26px auto 0; background: #dfe7ea; border-radius: 99px; }
+  .trail i { position: absolute; top: -5px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: #E07A1F; animation: climb 1.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes blink { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes climb { 0% { left: 0; } 100% { left: calc(100% - 14px); } }
+  @media (prefers-reduced-motion: reduce) { .loadmark, .dots i, .trail i { animation: none; } .dots i { opacity: .6; } .trail i { left: calc(50% - 7px); } }
 </style>
 </head>
 <body>
@@ -116,7 +136,7 @@
   function dami() { return `<svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg>`; }
 
   function render() {
-    if (done) return showResult();
+    if (done) return startResult();
     const q = Q[step];
     $("prog").textContent = `${step + 1}/4`;
     $("fill").style.width = `${(step + 1) * 25}%`;
@@ -149,7 +169,7 @@
   };
   $("back").onclick = () => { if (step > 0) { step--; render(); } };
 
-  function recommend() {
+  function recommend(exclude = []) {
     // 규칙은 docs/추천규칙.md와 같아야 합니다.
     const WALK = { short: 15, mid: 30, long: Infinity };
     const TIME = { h1: 30, h2: 60, day: Infinity };
@@ -160,7 +180,8 @@
     const limit = Math.min(WALK[ans.walk], TIME[ans.time]);
     const MIN_SCORE = 3, MAX_PER_REGION = 2;
     // 1단계: 체력·시간 범위를 넘는 곳은 후보에서 뺍니다(조건).
-    const scored = OREUMS.filter(o => o.climbMinutes <= limit).map(o => {
+    lastStat = { n: OREUMS.filter(o => o.climbMinutes <= limit).length };
+    const scored = OREUMS.filter(o => o.climbMinutes <= limit && !exclude.includes(o.id)).map(o => {
       let score = 0; const parts = [], miss = [];
       const idx = o.companions.indexOf(ans.who);
       if (idx >= 0) { score += idx === 0 ? 4 : 3; parts.push(`${WHO_TXT[ans.who]} 가기 ${idx === 0 ? "특히 " : ""}좋아요`); }
@@ -168,8 +189,8 @@
       const hit = want.filter(t => o.moodTags.includes(t));
       if (hit.length) { score += hit.length >= 2 ? 4 : 3; parts.push(`${hit.join("·")} 풍경이 있어요`); }
       else if (want.length) miss.push(`고른 풍경과는 달라요`);
-      const w = ans.walk === "long" ? "" : `${WALK_TXT[ans.walk]}에 들어요`;
-      parts.push(`오르는 데 약 ${o.climbMinutes}분${w ? "이라 " + w : "이에요"}`);
+      // 오르는 시간 숫자는 카드의 '오르는 시간' 칸에 따로 보여 주므로, 이유에는 조건에 든다는 말만 씁니다.
+      if (ans.walk !== "long") parts.push(`${WALK_TXT[ans.walk]}에 드는 길이에요`);
       if (ans.time !== "day") parts.push(`${TIME_TXT[ans.time]} 다녀올 수 있어요`);
       return { o, score, parts, miss, hit };
     }).filter(r => r.score >= MIN_SCORE)
@@ -214,40 +235,126 @@
       if (!r.ok) { txt.textContent = ai.MESSAGE[r.why] || ai.MESSAGE.network; return; }
       let box = document.querySelector("#stage .reslist");
       if (!box) { $("ai").insertAdjacentHTML("afterend", `<div class="reslist"></div>`); box = document.querySelector("#stage .reslist"); }
-      box.innerHTML = r.items.map(it => `<article class="res">${pic(it.o)}<h2>${esc(it.o.name)}</h2><p>${esc(it.o.summary)}</p>
+      box.innerHTML = r.items.map(it => `<article class="res">${pic(it.o)}<h2>${esc(it.o.name)}</h2>${facts(it.o)}
           <p class="why"><strong>왜 추천했나요?</strong> ${esc(it.reason)}</p>
           <p class="course">${esc(it.course)}</p>
-          <p class="why">${esc(it.o.region)} · ${esc(it.o.difficulty)} · 약 ${it.o.climbMinutes}분 · ${it.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"}</p>
+          <p class="why">${esc(it.o.region)} · ${it.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"}</p>
           <span class="tag ai-tag">AI 추천</span>${it.o.verify ? `<span class="tag vf" title="${esc(it.o.verify.reason)}">${esc(it.o.verify.level)}</span>` : ""}</article>`).join("");
       txt.textContent = "AI가 고른 3곳이에요." + (r.note ? " " + r.note : "");
+      // '결과 복사하기'가 지금 화면에 보이는 AI 추천을 복사하도록 바꿉니다.
+      shown = r.items.map(it => ({ name: it.o.name, reason: it.reason, min: it.o.climbMinutes, diff: it.o.difficulty }));
+      if ($("copymsg")) $("copymsg").textContent = "";
     };
   }
 
-  function showResult() {
+  // ===== 결과 화면: 로딩 → 카드 → 복사·다시 추천·취향 바꾸기 / 결과 없음 =====
+  let seen = [], lastStat = { n: 0 }, shown = [], shownCond = "", timer = null;
+  const PAGES_URL = "https://jian222222.github.io/jeju-oreum/taste.html";
+  const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // 질문 화면으로 돌아갑니다. 고른 답은 그대로 남겨 두어 바꾸고 싶은 것만 고치면 됩니다.
+  function toQuestion(i) {
+    clearTimeout(timer);
+    done = false; step = i;
+    $("back").textContent = "‹ 이전 질문";
+    $("back").onclick = () => { if (step > 0) { step--; render(); } };
+    render();
+  }
+
+  function showLoading(then) {
+    clearTimeout(timer);
+    $("prog").textContent = "고르는 중";
+    $("fill").style.width = "100%";
+    $("back").style.visibility = "hidden";
+    $("foot").style.display = "none";
+    $("stage").innerHTML = `<div class="load" role="status" aria-live="polite">
+        <div class="loadmark">${dami()}</div>
+        <h1>담이가 오름을 고르고 있어요.</h1>
+        <p class="hint">고른 조건에 맞는 곳을 찾는 중이에요.<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <div class="trail" aria-hidden="true"><i></i></div>
+      </div>`;
+    timer = setTimeout(then, reduceMotion() ? 500 : 1400);
+  }
+  function startResult() { seen = []; showLoading(() => showResult()); }
+  function again() { showLoading(() => showResult(true)); }
+
+  const facts = o => `<p class="facts"><span class="fact"><small>오르는 시간</small>약 ${o.climbMinutes}분</span><span class="fact"><small>난이도</small>${esc(o.difficulty)}</span></p>`;
+
+  // 친구에게 보낼 글. 화면에 보이는 추천 그대로 만듭니다.
+  function shareText() {
+    const lines = [`제주 오름 ${shown.length}곳을 골랐어요.`, shownCond, ""];
+    shown.forEach((s, i) => lines.push(`${i + 1}. ${s.name} (약 ${s.min}분 · ${s.diff})`, `   ${s.reason}`));
+    lines.push("", "가기 전에 탐방 가능 여부와 날씨를 확인해 주세요.", `제주 길잡이: ${PAGES_URL}`);
+    return lines.join("\n");
+  }
+  async function copyResult() {
+    const text = shareText(), msg = $("copymsg");
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    if (ok) { msg.textContent = "복사했어요. 친구에게 붙여 넣어 보내 주세요."; const old = document.querySelector(".copybox"); if (old) old.remove(); }
+    else {
+      msg.textContent = "자동으로 복사하지 못했어요. 아래 글을 선택해서 복사해 주세요.";
+      if (!document.querySelector(".copybox")) msg.insertAdjacentHTML("afterend", `<textarea class="copybox" readonly rows="9" aria-label="친구에게 보낼 글">${esc(text)}</textarea>`);
+      const box = document.querySelector(".copybox"); box.value = text; box.focus(); box.select();
+    }
+  }
+
+  function showResult(next) {
     const label = k => Q.find(q => q.key === k).opts.find(o => o[0] === ans[k])[1];
-    const list = recommend();
+    let list = recommend(next ? seen : []), wrapped = false;
+    if (next && !list.length) { seen = []; list = recommend([]); wrapped = list.length > 0; }
+    list.forEach(r => seen.push(r.o.id));
     $("prog").textContent = "완료";
     $("fill").style.width = "100%";
     $("back").style.visibility = "visible";
     $("back").textContent = "‹ 질문으로";
-    $("back").onclick = () => { done = false; step = Q.length - 1; $("back").textContent = "‹ 이전 질문"; $("back").onclick = () => { if (step > 0) { step--; render(); } }; render(); };
+    $("back").onclick = () => toQuestion(Q.length - 1);
     $("foot").style.display = "none";
-    const sum = `<div class="sum">${esc(label("who"))} · ${esc(label("walk"))} · ${esc(label("time"))} · ${esc(label("view"))}</div>`;
-    const body = list.length
-      ? `<div class="say">${dami()}<div class="bubble"><h1>${list.length}곳을 골랐어요.</h1><div class="hint">고른 조건에 가장 잘 맞는 순서예요.</div></div></div>${sum}` +
-        `<div class="reslist">` + list.map(r => `<article class="res">${pic(r.o)}<h2>${esc(r.o.name)}</h2><p>${esc(r.o.summary)}</p>
+    const cond = [label("who"), label("walk"), label("time"), label("view")];
+    const sum = `<div class="sum">${cond.map(esc).join(" · ")}</div>`;
+    shownCond = "조건: " + cond.join(" · ");
+    shown = list.map(r => ({ name: r.o.name, reason: r.parts.join(" · "), min: r.o.climbMinutes, diff: r.o.difficulty }));
+    const home = `<a class="ghost home" href="index.html">홈으로 가기</a>`;
+    if (!list.length) {
+      const n = lastStat.n;
+      const why = n === 0
+        ? "고른 걷는 시간과 쓸 수 있는 시간 안에 들어오는 오름이 없어요."
+        : `걷는 시간과 쓸 수 있는 시간 안에는 ${n}곳이 있지만, 고른 동행과 풍경에 맞는 곳은 없어요.`;
+      $("stage").innerHTML =
+        `<div class="say">${dami()}<div class="bubble"><h1>딱 맞는 곳을 찾지 못했어요.</h1><div class="hint">${esc(why)}</div></div></div>${sum}` +
+        `<p class="why empty">걷는 시간이나 풍경을 조금 넓히면 찾을 수도 있어요. 바꾸고 싶은 것을 골라 주세요.</p>` +
+        `<button class="go" type="button" id="e-walk">걷는 시간 바꾸기</button>` +
+        `<button class="ghost" type="button" id="e-view">풍경 바꾸기</button>` +
+        `<button class="ghost" type="button" id="e-all">취향 바꾸기</button>` + home;
+      $("e-walk").onclick = () => toQuestion(1);
+      $("e-view").onclick = () => toQuestion(3);
+      $("e-all").onclick = () => toQuestion(0);
+      return;
+    }
+    $("stage").innerHTML =
+      `<div class="say">${dami()}<div class="bubble"><h1>${list.length}곳을 골랐어요.</h1><div class="hint">${wrapped ? "더 보여 드릴 곳이 없어서 처음 추천으로 돌아왔어요." : next ? "앞에서 보여 드리지 않은 곳이에요." : "고른 조건에 가장 잘 맞는 순서예요."}</div></div></div>${sum}` +
+      `<div class="reslist">` + list.map(r => `<article class="res">${pic(r.o)}<h2>${esc(r.o.name)}</h2>${facts(r.o)}
           <p class="why"><strong>왜 추천했나요?</strong> ${esc(r.parts.join(" · "))}</p>
           ${r.miss.length ? `<p class="why" style="color:var(--warn)">참고: ${esc(r.miss.join(", "))}</p>` : ""}
-          <p class="why">${esc(r.o.region)} · ${esc(r.o.difficulty)} · ${r.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"} · 맞는 정도 ${r.score}점</p>
+          <p class="why">${esc(r.o.region)} · ${r.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"}</p>
           ${r.hit.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}
           ${r.o.verify ? `<span class="tag vf" title="${esc(r.o.verify.reason)}">${esc(r.o.verify.level)}</span>` : ""}</article>`).join("") + `</div>` +
-        `<p class="msg">시간·난이도 값은 대략값이에요. 가기 전에 한 번 더 확인해 주세요.</p>`
-      : `<div class="say">${dami()}<div class="bubble"><h1>딱 맞는 곳을 찾지 못했어요.</h1><div class="hint">고른 걷기·시간 안에서 맞는 곳이 없어요. 걷는 시간이나 풍경을 넓혀 볼까요?</div></div></div>${sum}`;
-    $("stage").innerHTML = body +
-      `<button class="ghost" type="button" id="redo">조건 다시 고르기</button>` +
-      `<a class="ghost" style="display:block;text-align:center;line-height:44px;text-decoration:none" href="index.html">홈으로 가기</a>`;
+      `<p class="msg">시간·난이도 값은 대략값이에요. 가기 전에 한 번 더 확인해 주세요.</p>` +
+      `<button class="go" type="button" id="copy">결과 복사하기</button>` +
+      `<p class="msg" id="copymsg" role="status" aria-live="polite"></p>` +
+      `<button class="ghost" type="button" id="again">다시 추천 받기</button>` +
+      `<button class="ghost" type="button" id="change">취향 바꾸기</button>` + home;
     mountAI(list);
-    $("redo").onclick = () => { for (const k in ans) delete ans[k]; step = 0; done = false; $("back").textContent = "‹ 이전 질문"; $("back").onclick = () => { if (step > 0) { step--; render(); } }; render(); };
+    $("copy").onclick = copyResult;
+    $("again").onclick = again;
+    $("change").onclick = () => toQuestion(0);
   }
   render();
 </script>
