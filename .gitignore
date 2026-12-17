@@ -1,0 +1,40 @@
+# 비밀 정보: 이 저장소는 공개입니다. 키·토큰·비밀번호는 어떤 파일에도 넣지 마세요.
+# AI 서비스 키는 중간 서버(프록시)에만 두고, config.js에는 서버 주소만 적습니다.
+# (config.js 자체는 비밀이 없는 설정이고 화면(taste.html)이 읽으므로 올립니다.)
+
+# 환경 변수 파일
+.env
+.env.*
+!.env.example
+
+# 키·인증서 파일
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+
+# 이름에 secret/credential이 들어간 파일
+*secret*
+*credential*
+secrets.json
+service-account*.json
+
+# 내 컴퓨터에서만 쓰는 설정 (키를 임시로 넣어 시험할 때는 여기에)
+config.local.js
+config.local.json
+*.local.js
+
+# 설문 응답 원본(개인 정보가 있을 수 있음)
+제목 없는 설문지*
+
+# 도구·운영체제가 만드는 파일
+node_modules/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
