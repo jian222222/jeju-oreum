@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 길잡이 — 취향에 맞는 제주 오름 3곳</title>
+<meta name="description" content="질문 네 개에 답하면 취향에 맞는 제주 오름 3곳과 추천 이유를 보여 주는 길잡이 앱입니다.">
+<style>
+  :root { --sea:#1F7A8C; --sea-d:#14506b; --ink:#1F2933; --fog:#F4F7F8; --line:#d5dde0; --mute:#52606d; --sun:#E07A1F; --sun-t:#B45309; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--fog); color:var(--ink); line-height:1.65; word-break:keep-all;
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; }
+  a { color:var(--sea-d); }
+  .skip { position:absolute; left:-999px; top:8px; background:#fff; padding:8px 12px; border-radius:8px; z-index:10; }
+  .skip:focus { left:8px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  :focus-visible { outline:3px solid var(--sun); outline-offset:3px; }
+
+  header.site { display:flex; align-items:center; justify-content:space-between; min-height:64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.1rem; color:var(--ink); text-decoration:none; }
+  .brand svg { width:34px; height:32px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px; border-radius:14px; font:inherit; font-size:1.05rem; font-weight:700; text-decoration:none; border:2px solid var(--sea); }
+  .btn.primary { background:var(--sea); color:#fff; }
+  .btn.primary:hover { background:var(--sea-d); border-color:var(--sea-d); }
+  .btn.ghost { background:#fff; color:var(--sea-d); }
+  .btn.ghost:hover { background:#e6f2f5; }
+  .btn.small { min-height:44px; padding:0 18px; font-size:.95rem; }
+
+  .hero { display:grid; gap:28px; align-items:center; padding:28px 0 56px; }
+  .hero .say { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .hero .say svg { width:56px; height:52px; flex:none; }
+  .bubble { background:#fff; border:1px solid var(--line); border-radius:14px; padding:8px 14px; color:var(--mute); font-size:.95rem; }
+  h1 { font-size:clamp(1.7rem, 5vw, 2.6rem); line-height:1.3; margin:0 0 14px; }
+  h1 em { font-style:normal; color:var(--sea); }
+  .lead { font-size:1.1rem; color:var(--mute); margin:0 0 24px; max-width:34em; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; }
+  .note { margin:14px 0 0; font-size:.9rem; color:var(--mute); }
+
+  .phone { background:#fff; border:1px solid var(--line); border-radius:22px; padding:14px; box-shadow:0 10px 30px rgba(31,41,51,.08); max-width:340px; margin:0 auto; width:100%; }
+  .phone .pbar { height:6px; border-radius:99px; background:#dfe7ea; overflow:hidden; margin-bottom:12px; }
+  .phone .pbar i { display:block; height:100%; width:50%; background:var(--sea); }
+  .phone h3 { margin:0 0 4px; font-size:1.05rem; }
+  .phone p { margin:0 0 10px; color:var(--mute); font-size:.88rem; }
+  .phone .o { display:block; padding:12px 14px; border:2px solid var(--line); border-radius:12px; margin-bottom:8px; font-size:.98rem; }
+  .phone .o.on { border-color:var(--sea); background:#e6f2f5; font-weight:700; }
+
+  section { padding:48px 0; }
+  section.alt { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  h2 { font-size:clamp(1.35rem, 3.6vw, 1.8rem); margin:0 0 8px; line-height:1.35; }
+  .sub { color:var(--mute); margin:0 0 28px; max-width:36em; }
+
+  .steps { display:grid; gap:14px; counter-reset:s; padding:0; list-style:none; margin:0; }
+  .steps li { background:var(--fog); border:1px solid var(--line); border-radius:16px; padding:18px 18px 18px 64px; position:relative; }
+  .steps li::before { counter-increment:s; content:counter(s); position:absolute; left:18px; top:16px; width:32px; height:32px; border-radius:50%; background:var(--sea); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .steps strong { display:block; font-size:1.05rem; }
+  .steps span { color:var(--mute); font-size:.95rem; }
+
+  .cards { display:grid; gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .card img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--fog); }
+  .card .cap { display:block; text-align:right; padding:3px 10px; font-size:.72rem; color:var(--mute); border-bottom:1px solid var(--line); }
+  .card .b { padding:14px 16px 16px; }
+  .card h3 { margin:0; font-size:1.15rem; }
+  .facts { display:flex; gap:8px; margin:8px 0 6px; }
+  .fact { flex:1; background:var(--fog); border-radius:10px; padding:6px 10px; font-weight:700; }
+  .fact small { display:block; color:var(--mute); font-weight:400; font-size:.78rem; line-height:1.3; }
+  .card p { margin:4px 0 0; color:var(--mute); font-size:.92rem; }
+  .card p strong { color:var(--ink); }
+  .sumline { display:inline-block; background:#fff; border:1px dashed var(--line); border-radius:12px; padding:8px 14px; margin:0 0 18px; color:var(--mute); font-size:.92rem; }
+
+  .feats { display:grid; gap:14px; }
+  .feat { background:var(--fog); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .feat h3 { margin:0 0 4px; font-size:1.05rem; }
+  .feat p { margin:0; color:var(--mute); font-size:.95rem; }
+
+  .honest { border-left:5px solid var(--sun); background:#fff; border-radius:0 14px 14px 0; padding:6px 20px; }
+  .honest ul { margin:10px 0; padding-left:1.1em; }
+  .honest li { margin:8px 0; }
+  .honest b { color:var(--sun-t); }
+
+  .final { text-align:center; padding:56px 0 64px; }
+  .final .say { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px; }
+  .final .say svg { width:56px; height:52px; }
+  footer { border-top:1px solid var(--line); padding:22px 0 34px; color:var(--mute); font-size:.88rem; text-align:center; }
+
+  @media (min-width:760px) {
+    .hero { grid-template-columns:1.15fr .85fr; padding:44px 0 72px; }
+    .steps { grid-template-columns:repeat(3,1fr); }
+    .steps li { padding:70px 18px 18px; }
+    .steps li::before { top:18px; }
+    .cards { grid-template-columns:repeat(3,1fr); }
+    .feats { grid-template-columns:repeat(2,1fr); }
+    section { padding:64px 0; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="dami" viewBox="-5 0 130 110">
+    <path d="M12 74 C8 40 34 14 62 16 C92 18 114 42 108 76 C104 96 84 104 60 104 C36 104 16 96 12 74Z" fill="#8a949c"/>
+    <path d="M60 16 C58 4 70 0 80 4 C78 14 70 18 60 16Z" fill="#1F7A8C"/>
+    <ellipse cx="42" cy="62" rx="9" ry="10.5" fill="#1F2933"/><ellipse cx="80" cy="62" rx="9" ry="10.5" fill="#1F2933"/>
+    <circle cx="45" cy="58" r="3.4" fill="#fff"/><circle cx="83" cy="58" r="3.4" fill="#fff"/>
+    <ellipse cx="29" cy="76" rx="8" ry="5" fill="#f2a5a5" opacity=".8"/><ellipse cx="93" cy="76" rx="8" ry="5" fill="#f2a5a5" opacity=".8"/>
+    <path d="M52 78 Q61 86 70 78" stroke="#1F2933" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="landing.html"><svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg>제주 길잡이</a>
+    <a class="btn ghost small" href="taste.html">추천 받기</a>
+  </header>
+</div>
+
+<main id="main">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="say"><svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg><div class="bubble">담이가 오름 고르는 일을 도와 드려요.</div></div>
+        <h1>취향에 맞는 제주 오름, <em>질문 네 개</em>면 골라 드려요.</h1>
+        <p class="lead">누구와 가는지, 얼마나 걸을지, 시간은 얼마나 있는지, 어떤 풍경을 보고 싶은지만 알려 주세요. 오름 3곳과 추천 이유를 보여 드려요.</p>
+        <div class="cta">
+          <a class="btn primary" href="taste.html">내 취향으로 추천 받기</a>
+          <a class="btn ghost" href="index.html">오름 23곳 둘러보기</a>
+        </div>
+        <p class="note">로그인이나 설치 없이 바로 쓸 수 있어요.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="pbar"><i></i></div>
+        <h3>얼마나 걸을 수 있나요?</h3>
+        <p>오르는 시간을 기준으로 거를게요.</p>
+        <span class="o">짧게 · 15분 안쪽</span>
+        <span class="o on">적당히 · 30분 안쪽</span>
+        <span class="o">오래도 괜찮아요</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="alt" id="how">
+    <div class="wrap">
+      <h2>쓰는 방법은 세 단계예요.</h2>
+      <p class="sub">버튼만 누르면 되고, 한 화면에 질문은 하나씩 나와요.</p>
+      <ol class="steps">
+        <li><strong>질문 네 개에 답해요</strong><span>동행, 걷는 시간, 쓸 수 있는 시간, 보고 싶은 풍경을 버튼으로 골라요.</span></li>
+        <li><strong>3곳과 이유를 받아요</strong><span>걷는 시간과 시간 조건에 맞는 오름만 남기고, 고른 답에 맞는 순서로 보여 드려요.</span></li>
+        <li><strong>친구에게 보내요</strong><span>'결과 복사하기'를 누르면 3곳이 메시지로 보낼 글이 돼요.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="sample">
+    <div class="wrap">
+      <h2>이런 결과가 나와요.</h2>
+      <p class="sub">앱에서 아래 조건으로 실제로 받은 추천이에요.</p>
+      <span class="sumline">둘이서 · 짧게 · 반나절 이상 · 일출이나 노을</span>
+      <div class="cards">
+        <article class="card"><img src="images/dusanbong.png" alt="두산봉 일러스트: 바다 위로 해가 뜨는 풍경" loading="lazy"><span class="cap">AI로 만든 이미지</span>
+          <div class="b"><h3>두산봉</h3>
+            <div class="facts"><span class="fact"><small>오르는 시간</small>약 15분</span><span class="fact"><small>난이도</small>쉬움</span></div>
+            <p><strong>왜 추천했나요?</strong> 둘이서 가기 특히 좋아요 · 일출 풍경이 있어요</p></div></article>
+        <article class="card"><img src="images/geum-oreum.png" alt="금오름 일러스트: 분화구 호수에 노을이 비치는 풍경" loading="lazy"><span class="cap">AI로 만든 이미지</span>
+          <div class="b"><h3>금오름</h3>
+            <div class="facts"><span class="fact"><small>오르는 시간</small>약 12분</span><span class="fact"><small>난이도</small>쉬움</span></div>
+            <p><strong>왜 추천했나요?</strong> 둘이서 가기 특히 좋아요 · 노을 풍경이 있어요</p></div></article>
+        <article class="card"><img src="images/wondangbong.png" alt="원당봉 일러스트: 숲길과 작은 사찰 지붕" loading="lazy"><span class="cap">AI로 만든 이미지</span>
+          <div class="b"><h3>원당봉</h3>
+            <div class="facts"><span class="fact"><small>오르는 시간</small>약 15분</span><span class="fact"><small>난이도</small>쉬움</span></div>
+            <p><strong>왜 추천했나요?</strong> 둘이서 가기 좋아요 · 15분 안쪽에 드는 길이에요</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="why">
+    <div class="wrap">
+      <h2>이런 점이 달라요.</h2>
+      <p class="sub">많이 보여 주기보다, 지금 고를 수 있게 줄여 드려요.</p>
+      <div class="feats">
+        <div class="feat"><h3>걷는 시간부터 걸러요</h3><p>'짧게'를 고르면 15분이 넘는 오름은 아예 나오지 않아요.</p></div>
+        <div class="feat"><h3>이유를 한 줄로 알려요</h3><p>왜 이 곳인지 고른 답에 맞춰 적어요. 맞지 않는 점이 있으면 그것도 알려요.</p></div>
+        <div class="feat"><h3>마음에 안 들면 다시 골라요</h3><p>'다시 추천 받기'는 앞에서 보여 드린 곳을 빼고 골라요. '취향 바꾸기'는 고른 답을 남겨 둔 채 돌아가요.</p></div>
+        <div class="feat"><h3>오름 스물세 곳을 담았어요</h3><p>제주의 오름 중 풍경과 이야기가 뚜렷하고 찾아가기 쉬운 23곳을 골라 담았어요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="honest">
+    <div class="wrap">
+      <h2>미리 알려 드릴게요.</h2>
+      <div class="honest">
+        <ul>
+          <li><b>시간과 난이도는 대략값이에요.</b> 아직 자료로 다 확인하지 못해 '확인 필요' 표시를 붙였어요. 가기 전에 탐방 가능 여부를 한 번 더 확인해 주세요.</li>
+          <li><b>그림은 AI가 만든 일러스트예요.</b> 실제 사진이 아니어서 카드마다 'AI로 만든 이미지'라고 적어 두었어요.</li>
+          <li><b>AI 추천은 아직 연결하지 않았어요.</b> 지금 결과는 정해진 규칙으로 골라요.</li>
+          <li><b>주차와 이동 시간은 아직 몰라요.</b> 오르는 시간만 알려 드릴 수 있어요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final">
+      <div class="say"><svg viewBox="-5 0 130 110" aria-hidden="true"><use href="#dami"/></svg></div>
+      <h2>오늘 갈 오름, 같이 골라 볼까요.</h2>
+      <p class="sub" style="margin:0 auto 22px">질문은 네 개예요.</p>
+      <a class="btn primary" href="taste.html">내 취향으로 추천 받기</a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">제주 길잡이 (가칭) · 오름 정보는 대략값이며 방문 전 확인이 필요해요.</div></footer>
+</body>
+</html>
