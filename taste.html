@@ -127,16 +127,32 @@
   $("back").onclick = () => { if (step > 0) { step--; render(); } };
 
   function recommend() {
-    const maxWalk = ans.walk === "short" ? 15 : ans.walk === "mid" ? 30 : 9999;
-    const maxTime = ans.time === "h1" ? 30 : 9999;
-    const limit = Math.min(maxWalk, maxTime);
+    // 점수 규칙은 docs/추천규칙.md와 같아야 합니다.
+    const WALK = { short: 15, mid: 30, long: Infinity };
+    const TIME = { h1: 30, h2: 60, day: Infinity };
+    const WALK_TXT = { short: "15분 안쪽", mid: "30분 안쪽", long: "" };
+    const TIME_TXT = { h1: "1시간 안에", h2: "2~3시간 안에", day: "반나절 안에" };
+    const WHO_TXT = { "혼자": "혼자", "커플": "둘이서", "가족": "가족과", "친구": "친구와" };
     const want = VIEW[ans.view];
-    return OREUMS
-      .filter(o => o.companions.includes(ans.who) && o.climbMinutes <= limit)
-      .map(o => ({ o, hit: want.filter(t => o.moodTags.includes(t)) }))
-      .filter(r => want.length === 0 || r.hit.length > 0)
-      .sort((a, b) => b.hit.length - a.hit.length || a.o.climbMinutes - b.o.climbMinutes)
-      .slice(0, 3);
+    const MIN_SCORE = 5;
+    return OREUMS.map(o => {
+      let score = 0; const parts = [], miss = [];
+      if (o.companions.includes(ans.who)) { score += 3; parts.push(`${WHO_TXT[ans.who]} 가기 좋아요`); }
+      else miss.push(`${WHO_TXT[ans.who]} 가기에는 덜 맞아요`);
+      if (o.climbMinutes <= WALK[ans.walk]) { score += 3; parts.push(ans.walk === "long" ? `오르는 데 약 ${o.climbMinutes}분이에요` : `약 ${o.climbMinutes}분이라 ${WALK_TXT[ans.walk]}에 들어요`); }
+      else miss.push(`오르는 시간(약 ${o.climbMinutes}분)이 고른 범위보다 길어요`);
+      if (o.climbMinutes <= TIME[ans.time]) { score += 2; if (ans.time !== "day") parts.push(`${TIME_TXT[ans.time]} 다녀올 수 있어요`); }
+      else miss.push(`고른 시간보다 오래 걸려요`);
+      const hit = want.filter(t => o.moodTags.includes(t));
+      if (hit.length) { score += hit.length >= 2 ? 4 : 3; parts.push(`${hit.join("·")} 풍경이 있어요`); }
+      else if (want.length) miss.push(`고른 풍경과는 달라요`);
+      return { o, score, parts, miss, hit };
+    })
+    .filter(r => r.score >= MIN_SCORE)
+    .sort((a, b) => b.score - a.score
+      || (ans.walk === "long" ? b.o.climbMinutes - a.o.climbMinutes : a.o.climbMinutes - b.o.climbMinutes)
+      || a.o.id - b.o.id)
+    .slice(0, 3);
   }
 
   function showResult() {
@@ -152,11 +168,13 @@
     const body = list.length
       ? `<div class="say">${dami()}<div class="bubble"><h1>${list.length}곳을 골랐어요.</h1><div class="hint">고른 조건에 가장 잘 맞는 순서예요.</div></div></div>${sum}` +
         list.map(r => `<article class="res"><h2>${esc(r.o.name)}</h2><p>${esc(r.o.summary)}</p>
-          <p class="why">${esc(r.o.region)} · 오르는 데 약 ${r.o.climbMinutes}분 · ${esc(r.o.difficulty)} · ${r.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"}</p>
+          <p class="why"><strong>왜 추천했나요?</strong> ${esc(r.parts.join(" · "))}</p>
+          ${r.miss.length ? `<p class="why" style="color:var(--warn)">참고: ${esc(r.miss.join(", "))}</p>` : ""}
+          <p class="why">${esc(r.o.region)} · ${esc(r.o.difficulty)} · ${r.o.rainyDay.ok ? "비 오는 날 가능" : "비 오는 날은 권하지 않아요"} · 맞는 정도 ${r.score}점</p>
           ${r.hit.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}
           ${r.o.verify ? `<span class="tag vf" title="${esc(r.o.verify.reason)}">${esc(r.o.verify.level)}</span>` : ""}</article>`).join("") +
         `<p class="msg">시간·난이도 값은 대략값이에요. 가기 전에 한 번 더 확인해 주세요.</p>`
-      : `<div class="say">${dami()}<div class="bubble"><h1>딱 맞는 곳을 찾지 못했어요.</h1><div class="hint">조건이 많아서 겹치는 곳이 없어요. 걷는 시간이나 풍경을 넓혀 볼까요?</div></div></div>${sum}`;
+      : `<div class="say">${dami()}<div class="bubble"><h1>딱 맞는 곳을 찾지 못했어요.</h1><div class="hint">점수가 낮은 곳뿐이에요. 걷는 시간이나 풍경을 넓혀 볼까요?</div></div></div>${sum}`;
     $("stage").innerHTML = body +
       `<button class="ghost" type="button" id="redo">조건 다시 고르기</button>` +
       `<a class="ghost" style="display:block;text-align:center;line-height:44px;text-decoration:none" href="index.html">홈으로 가기</a>`;
