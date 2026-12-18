@@ -80,8 +80,8 @@ function Send-Json($c, [int]$code, $obj) {
 }
 function Send-Err($c, [int]$code, [string]$err) { Send-Json $c $code @{ ok = $false; error = $err } }
 
-function Read-Body($c) {
-  if ($c.Request.ContentLength64 -gt 4096) { return $null }
+function Read-Body($c, [int]$max = 4096) {
+  if ($c.Request.ContentLength64 -gt $max) { return $null }
   $sr = New-Object IO.StreamReader($c.Request.InputStream, $utf8)
   $t = $sr.ReadToEnd()
   try { return (ConvertFrom-Json $t) } catch { return $null }
@@ -104,6 +104,18 @@ function New-Session([string]$id) {
   return $tok
 }
 
+$Sources = @('taste', 'helper-ai', 'helper-rule')
+function Limit-Text($v, [int]$max) {
+  if ($null -eq $v) { return $null }
+  $t = ([string]$v).Trim()
+  if ($t.Length -eq 0) { return $null }
+  if ($t.Length -gt $max) { $t = $t.Substring(0, $max) }
+  return $t
+}
+function Convert-RecordOut($r) {
+  # what the screen may see: never the user name
+  return @{ rid = $r.rid; at = $r.at; source = $r.source; conditions = $r.conditions; picks = @($r.picks) }
+}
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add("http://127.0.0.1:$Port/")
 $l.Start()
@@ -185,22 +197,34 @@ while ($l.IsListening) {
       $s = Get-SessionUser $c
       if (-not $s) { Send-Err $c 401 'unauthorized' }
       else {
-        $b = Read-Body $c
-        if ($null -eq $b) { Send-Err $c 400 'bad_request' }
+        $b = Read-Body $c 8192
+        $picksIn = @()
+        if ($null -ne $b) { $picksIn = @($b.picks) }
+        if ($null -eq $b -or ($Sources -notcontains [string]$b.source) -or $picksIn.Count -lt 1 -or $picksIn.Count -gt 3) { Send-Err $c 400 'bad_record' }
         else {
-          $cond = [string]$b.cond; if ($cond.Length -gt 120) { $cond = $cond.Substring(0, 120) }
-          $picks = @(@($b.picks) | Select-Object -First 5 | ForEach-Object { $p = [string]$_; if ($p.Length -gt 30) { $p.Substring(0, 30) } else { $p } })
-          $all = @(Read-JsonList $RecordsFile)
-          $all += [pscustomobject]@{ id = $s.id; at = (Get-Date).ToString('o'); cond = $cond; picks = $picks }
-          # keep only the newest records per user
-          $mine = @($all | Where-Object { $_.id -eq $s.id })
-          if ($mine.Count -gt $MaxRecordsPerUser) {
-            $drop = $mine.Count - $MaxRecordsPerUser
-            $skip = @($mine | Select-Object -First $drop | ForEach-Object { $_.at })
-            $all = @($all | Where-Object { -not ($_.id -eq $s.id -and $skip -contains $_.at) })
+          $picks = New-Object System.Collections.ArrayList
+          foreach ($pk in $picksIn) {
+            $nm = Limit-Text $pk.name 30
+            if ($nm) { [void]$picks.Add([pscustomobject]@{ order = ($picks.Count + 1); name = $nm; reason = (Limit-Text $pk.reason 100) }) }
           }
-          Write-JsonList $RecordsFile $all
-          Send-Json $c 200 @{ ok = $true }
+          if ($picks.Count -eq 0) { Send-Err $c 400 'bad_record' }
+          else {
+            $ci = $b.conditions
+            $cond = [pscustomobject]@{ mode = (Limit-Text $ci.mode 20); time = (Limit-Text $ci.time 20); who = (Limit-Text $ci.who 20); walk = (Limit-Text $ci.walk 20); view = (Limit-Text $ci.view 20) }
+            $rb = New-RandomBytes 2
+            $rid = 'r-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + (($rb | ForEach-Object { $_.ToString('x2') }) -join '')
+            $rec = [pscustomobject]@{ rid = $rid; user = $s.id; at = (Get-Date).ToString('o'); source = [string]$b.source; conditions = $cond; picks = @($picks.ToArray()) }
+            $all = @(Read-JsonList $RecordsFile)
+            $all += $rec
+            # keep only the newest records per user
+            $mine = @($all | Where-Object { $_.user -eq $s.id })
+            if ($mine.Count -gt $MaxRecordsPerUser) {
+              $dropIds = @($mine | Select-Object -First ($mine.Count - $MaxRecordsPerUser) | ForEach-Object { $_.rid })
+              $all = @($all | Where-Object { $dropIds -notcontains $_.rid })
+            }
+            Write-JsonList $RecordsFile $all
+            Send-Json $c 200 @{ ok = $true; rid = $rid }
+          }
         }
       }
     }
@@ -208,8 +232,24 @@ while ($l.IsListening) {
       $s = Get-SessionUser $c
       if (-not $s) { Send-Err $c 401 'unauthorized' }
       else {
-        $mine = @(@(Read-JsonList $RecordsFile) | Where-Object { $_.id -eq $s.id } | Sort-Object at -Descending | Select-Object -First 30 | ForEach-Object { @{ at = $_.at; cond = $_.cond; picks = @($_.picks) } })
+        # only this user's records, newest first
+        $mine = @(@(Read-JsonList $RecordsFile) | Where-Object { $_.user -eq $s.id } | Sort-Object at -Descending | Select-Object -First $MaxRecordsPerUser | ForEach-Object { Convert-RecordOut $_ })
         Send-Json $c 200 @{ ok = $true; records = $mine }
+      }
+    }
+    elseif ($path -match '^/api/records/(r-[0-9a-f-]{10,40})$' -and ($method -eq 'GET' -or $method -eq 'DELETE')) {
+      $rid = $Matches[1]
+      $s = Get-SessionUser $c
+      if (-not $s) { Send-Err $c 401 'unauthorized' }
+      else {
+        $all = @(Read-JsonList $RecordsFile)
+        $rec = @($all | Where-Object { $_.rid -eq $rid -and $_.user -eq $s.id }) | Select-Object -First 1
+        if (-not $rec) { Send-Err $c 404 'not_found' }   # also the answer for another user's record number
+        elseif ($method -eq 'GET') { Send-Json $c 200 @{ ok = $true; record = (Convert-RecordOut $rec) } }
+        else {
+          Write-JsonList $RecordsFile @($all | Where-Object { $_.rid -ne $rid })
+          Send-Json $c 200 @{ ok = $true }
+        }
       }
     }
     elseif ($path.StartsWith('/api/')) { Send-Err $c 404 'not_found' }

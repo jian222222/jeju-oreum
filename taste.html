@@ -323,7 +323,7 @@
     shownCond = "조건: " + cond.join(" · ");
     shown = list.map(r => ({ name: r.o.name, reason: r.parts.join(" · "), min: r.o.climbMinutes, diff: r.o.difficulty }));
     // 로그인하고 쓰는 경우에만 서버에 기록합니다(로그인 없이 쓰면 아무것도 보내지 않음).
-    if (list.length && window.JejuAuth && JejuAuth.mode() === "user") JejuAuth.saveRecord({ cond: shownCond, picks: shown.map(s => s.name) });
+    if (list.length && window.JejuAuth && JejuAuth.mode() === "user") JejuAuth.saveRecord({ source: "taste", conditions: { who: cond[0], walk: cond[1], time: cond[2], view: cond[3] }, picks: shown.map((s, i) => ({ order: i + 1, name: s.name, reason: s.reason })) });
     const home = `<a class="ghost home" href="index.html">홈으로 가기</a>`;
     if (!list.length) {
       const n = lastStat.n;

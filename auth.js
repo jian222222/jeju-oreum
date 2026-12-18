@@ -48,6 +48,8 @@
       return api("/api/records", "POST", rec).then(function (r) { if (!r.ok && r.error === "unauthorized") save(null); return r; });
     },
     records: function () { return api("/api/records", "GET"); },
+    record: function (rid) { return api("/api/records/" + encodeURIComponent(rid), "GET"); },
+    deleteRecord: function (rid) { return api("/api/records/" + encodeURIComponent(rid), "DELETE"); },
     safeNext: function (n) { return /^[a-z]+\.html$/.test(n || "") ? n : "taste.html"; }
   };
   window.JejuAuth = A;
@@ -67,7 +69,7 @@
     pill.setAttribute("role", "region"); pill.setAttribute("aria-label", "사용 방식");
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     if (A.mode() === "user") {
-      pill.innerHTML = "<span>" + esc(A.id()) + "님</span><a href=\"history.html\">내 기록</a><button type=\"button\" id=\"ja-out\">로그아웃</button>";
+      pill.innerHTML = "<span>" + esc(A.id()) + "님</span><a href=\"history.html\">내 추천 기록</a><button type=\"button\" id=\"ja-out\">로그아웃</button>";
     } else {
       pill.innerHTML = "<span>로그인 없이 쓰는 중 · 기록 안 남김</span><button type=\"button\" id=\"ja-out\">처음으로</button>";
     }

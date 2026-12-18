@@ -132,7 +132,9 @@
       });
     });
     if (!stops.length) return null;
-    return { summary: String(raw.summary || "").slice(0, 60), stops: stops, source: source || "ai" };
+    var rc = raw.conditions || {}, cond = {};
+    ["mode", "time", "who"].forEach(function (k) { if (typeof rc[k] === "string" && rc[k].trim()) cond[k] = rc[k].trim().slice(0, 20); });
+    return { summary: String(raw.summary || "").slice(0, 60), conditions: cond, stops: stops, source: source || "ai" };
   }
   function lastCourseMsg() {
     for (var i = state.msgs.length - 1; i >= 0; i--) if (state.msgs[i].course) return state.msgs[i];
@@ -174,6 +176,15 @@
     } else return w;
     w.appendChild(act);
     return w;
+  }
+  // 코스 카드가 나올 때만, 로그인한 사람의 기록으로 서버에 저장합니다. 로그인 없이 쓰면 아무것도 보내지 않습니다.
+  function saveCourse(c) {
+    if (!window.JejuAuth || JejuAuth.mode() !== "user" || !c || !c.stops) return;
+    JejuAuth.saveRecord({
+      source: c.source === "rule" ? "helper-rule" : "helper-ai",
+      conditions: c.conditions || {},
+      picks: c.stops.map(function (s) { return { order: s.order, name: s.name, reason: s.reason }; })
+    });
   }
   function aiOn() { return mode === "proxy" && !!cfg.endpoint; }
 
@@ -219,7 +230,7 @@
     if (picked.length < n) note = "같은 지역에는 맞는 곳이 " + picked.length + "곳뿐이라 " + picked.length + "곳만 골랐어요. 렌터카라면 다른 지역까지 넓힐 수 있어요.";
     return {
       note: note,
-      raw: { summary: f.mode + " · " + f.time + " · " + f.who, stops: picked.map(function (x) { return { name: x.o.name, reason: String(x.o.summary || "").slice(0, 60) }; }) }
+      raw: { summary: f.mode + " · " + f.time + " · " + f.who, conditions: { mode: f.mode, time: f.time, who: f.who }, stops: picked.map(function (x) { return { name: x.o.name, reason: String(x.o.summary || "").slice(0, 60) }; }) }
     };
   }
   function finishFlow() {
@@ -229,6 +240,7 @@
       var c = r.raw ? buildCourse(r.raw, list, "rule") : null;
       if (!c) { addMsg("bot", "저장된 오름 중에 맞는 곳을 찾지 못했어요. 조건을 바꿔 다시 골라 보시겠어요?", false, null, { flow: true, choices: { key: "start", opts: ["코스 추천 받기"], sticky: true } }); return; }
       addMsg("bot", r.note, false, c, { flow: true });
+      saveCourse(c);
     });
   }
   function choicesEl(m) {
@@ -322,7 +334,7 @@
     ask(q).then(function (res) {
       w.remove();
       busy = false; send.disabled = false;
-      if (res.ok) { addMsg("bot", res.text, false, res.course); input.focus(); return; }
+      if (res.ok) { addMsg("bot", res.text, false, res.course); if (res.course) saveCourse(res.course); input.focus(); return; }
       // AI가 없거나 답하지 못함 → 규칙 대화로 이어 갑니다.
       if (/코스|일정|짜 ?줘|추천/.test(q)) { addMsg("bot", res.text); startFlow("대신 버튼으로 골라 볼게요."); }
       else addMsg("bot", res.text + " 코스는 버튼으로 도와 드릴 수 있어요.", false, null, { flow: true, choices: { key: "start", opts: ["코스 추천 받기"], sticky: true } });
