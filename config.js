@@ -22,5 +22,21 @@ window.JEJU_CONFIG = {
 
     // mock 모드에서만 씁니다: "ok" | "error" | "badFormat" | "badId" | "slow"
     mockBehavior: "ok"
+  },
+
+  // '오름 도우미' 대화창(챗봇) 연결 설정. 저장된 오름 정보(oreums.json)만으로 답합니다.
+  chat: {
+    // "off"   : 연결 안 함(지금 상태). 대화창은 열리지만 "연결되어 있지 않아요"라고만 답합니다.
+    // "proxy" : 아래 endpoint 주소로 질문을 보냅니다.
+    mode: "off",
+
+    // 질문을 받아 챗봇에 전달하고 답을 돌려주는 중간 서버 주소. 예: "https://example.com/api/chat"
+    endpoint: "",
+
+    // 매번 똑같이 보내는 고정 지시 파일(가로줄 아래만 보냄)
+    systemPromptPath: "prompts/chat-system-prompt.md",
+
+    // 이 시간(밀리초) 안에 답이 없으면 안내 문구를 보여 줍니다.
+    timeoutMs: 20000
   }
 };

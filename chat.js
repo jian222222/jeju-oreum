@@ -1,0 +1,163 @@
+/* 오름 도우미 대화창 (챗봇)
+ * - 모든 화면에서 오른쪽 아래에 동그란 대화 버튼을 띄웁니다. 화면을 옮겨도 대화와 열림 상태가 이어집니다.
+ * - 설정은 config.js의 chat 한 곳에서만 바꿉니다. (키·비밀번호는 절대 적지 않습니다.)
+ * - 요청 형식: { version:1, system, history:[{role,content}], question }  /  답 형식: { version:1, answer }
+ */
+(function () {
+  if (window.__ocLoaded) return;
+  window.__ocLoaded = true;
+
+  var cfg = (window.JEJU_CONFIG && window.JEJU_CONFIG.chat) || {};
+  var mode = cfg.mode || "off";
+  var KEY = "jeju-oreum-chat";
+  var GREETING = "안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.";
+  var MSG = {
+    off: "지금은 대화가 연결되어 있지 않아요.",
+    fail: "지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.",
+    timeout: "답이 너무 늦어져서 멈췄어요. 잠시 뒤에 다시 물어봐 주세요.",
+    bad: "답을 읽지 못했어요. 잠시 뒤에 다시 물어봐 주세요."
+  };
+
+  // ---- 저장된 상태(같은 탭에서 화면을 옮겨도 유지) ----
+  var state = { open: false, msgs: [] };
+  try { var s = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.msgs)) state = s; } catch (e) {}
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // ---- 화면 ----
+  var css = [
+    "#oc-fab{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:#1F7A8C;color:#fff;cursor:pointer;z-index:2147483000;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(31,41,51,.28);padding:0}",
+    "#oc-fab:hover{background:#14506b}",
+    "#oc-fab svg{width:28px;height:28px}",
+    "#oc-panel{position:fixed;right:16px;bottom:84px;width:344px;height:min(500px,calc(100vh - 110px));background:#fff;border:1px solid #d5dde0;border-radius:18px;box-shadow:0 14px 40px rgba(31,41,51,.24);z-index:2147483000;display:flex;flex-direction:column;overflow:hidden;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#1F2933;line-height:1.55;word-break:keep-all}",
+    "#oc-panel[hidden]{display:none}",
+    "#oc-panel header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 14px;background:#1F7A8C;color:#fff}",
+    "#oc-panel .oc-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1rem}",
+    "#oc-panel .oc-t svg{width:30px;height:28px;background:#fff;border-radius:50%;padding:2px}",
+    "#oc-close{width:44px;height:44px;margin:-6px -4px -6px 0;border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}",
+    "#oc-close:hover{background:rgba(255,255,255,.16)}",
+    "#oc-close svg{width:20px;height:20px}",
+    "#oc-log{flex:1;overflow-y:auto;padding:14px 12px;background:#F4F7F8;display:flex;flex-direction:column;gap:10px}",
+    ".oc-b{max-width:84%;padding:9px 13px;border-radius:16px;font-size:.96rem;white-space:pre-wrap;overflow-wrap:anywhere}",
+    ".oc-b.bot{align-self:flex-start;background:#fff;border:1px solid #d5dde0;border-bottom-left-radius:5px}",
+    ".oc-b.me{align-self:flex-end;background:#1F7A8C;color:#fff;border-bottom-right-radius:5px}",
+    ".oc-b.wait{color:#52606d}",
+    ".oc-b.wait i{display:inline-block;width:4px;height:4px;margin-left:3px;border-radius:50%;background:#1F7A8C;animation:oc-bl 1.2s infinite}",
+    ".oc-b.wait i:nth-child(2){animation-delay:.2s}.oc-b.wait i:nth-child(3){animation-delay:.4s}",
+    "@keyframes oc-bl{0%,100%{opacity:.25}50%{opacity:1}}",
+    "@media (prefers-reduced-motion:reduce){.oc-b.wait i{animation:none;opacity:.7}}",
+    "#oc-form{display:flex;gap:8px;padding:10px;border-top:1px solid #d5dde0;background:#fff}",
+    "#oc-input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:2px solid #d5dde0;border-radius:12px;font:inherit;font-size:1rem;color:#1F2933}",
+    "#oc-input:focus{outline:none;border-color:#1F7A8C}",
+    "#oc-send{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:#1F7A8C;color:#fff;font:inherit;font-weight:700;cursor:pointer}",
+    "#oc-send:disabled{background:#aebcc2;cursor:not-allowed}",
+    "#oc-fab:focus-visible,#oc-close:focus-visible,#oc-send:focus-visible{outline:3px solid #E07A1F;outline-offset:2px}",
+    "@media (max-width:600px){#oc-panel{left:8px;right:8px;top:8px;bottom:80px;width:auto;height:auto;border-radius:16px}}"
+  ].join("\n");
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><circle cx="8.5" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="15.5" cy="12" r=".6" fill="currentColor"/></svg>';
+  var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  var DAMI = '<svg viewBox="-5 0 130 110" aria-hidden="true"><path d="M12 74 C8 40 34 14 62 16 C92 18 114 42 108 76 C104 96 84 104 60 104 C36 104 16 96 12 74Z" fill="#8a949c"/><path d="M60 16 C58 4 70 0 80 4 C78 14 70 18 60 16Z" fill="#1F7A8C"/><ellipse cx="42" cy="62" rx="9" ry="10.5" fill="#1F2933"/><ellipse cx="80" cy="62" rx="9" ry="10.5" fill="#1F2933"/><circle cx="45" cy="58" r="3.4" fill="#fff"/><circle cx="83" cy="58" r="3.4" fill="#fff"/><path d="M52 78 Q61 86 70 78" stroke="#1F2933" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
+
+  var fab = document.createElement("button");
+  fab.id = "oc-fab"; fab.type = "button"; fab.innerHTML = ICON_CHAT;
+  fab.setAttribute("aria-label", "오름 도우미 열기"); fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "oc-panel");
+
+  var panel = document.createElement("section");
+  panel.id = "oc-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "오름 도우미");
+  panel.innerHTML =
+    '<header><div class="oc-t">' + DAMI + '<span>오름 도우미</span></div><button id="oc-close" type="button" aria-label="대화창 닫기">' + ICON_X + '</button></header>' +
+    '<div id="oc-log" role="log" aria-live="polite" aria-label="대화 내용"></div>' +
+    '<form id="oc-form" autocomplete="off"><input id="oc-input" type="text" maxlength="200" placeholder="궁금한 오름을 물어보세요" aria-label="질문 입력"><button id="oc-send" type="submit">보내기</button></form>';
+
+  document.body.appendChild(panel);
+  document.body.appendChild(fab);
+  // 화면 아래 내용이 버튼에 가리지 않게 여백을 둡니다(.app이 있는 화면은 자체 여백을 가집니다).
+  if (!document.querySelector(".app")) document.body.style.paddingBottom = "80px";
+
+  var log = panel.querySelector("#oc-log"), form = panel.querySelector("#oc-form"),
+      input = panel.querySelector("#oc-input"), send = panel.querySelector("#oc-send"),
+      closeBtn = panel.querySelector("#oc-close");
+  var busy = false;
+
+  function bubble(role, text, extraClass) {
+    var d = document.createElement("div");
+    d.className = "oc-b " + (role === "me" ? "me" : "bot") + (extraClass ? " " + extraClass : "");
+    d.textContent = text;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  function addMsg(role, text, greet) {
+    state.msgs.push({ role: role, text: text, greet: !!greet });
+    if (state.msgs.length > 40) state.msgs.splice(0, state.msgs.length - 40);
+    save(); return bubble(role, text);
+  }
+
+  function setOpen(open, focus) {
+    state.open = open; save();
+    panel.hidden = !open;
+    fab.setAttribute("aria-expanded", String(open));
+    fab.setAttribute("aria-label", open ? "오름 도우미 닫기" : "오름 도우미 열기");
+    if (open) {
+      if (!state.msgs.length) addMsg("bot", GREETING, true);
+      log.scrollTop = log.scrollHeight;
+      if (focus) input.focus();
+    } else if (focus) fab.focus();
+  }
+
+  // ---- 고정 지시 불러오기(가로줄 아래만 보냄) ----
+  var sysPromise = null;
+  function loadSystem() {
+    if (sysPromise) return sysPromise;
+    sysPromise = fetch(cfg.systemPromptPath || "prompts/chat-system-prompt.md", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("prompt"); return r.text(); })
+      .then(function (t) { t = t.replace(/\r/g, ""); var i = t.indexOf("\n---\n"); return (i >= 0 ? t.slice(i + 5) : t).trim(); })
+      .catch(function (e) { sysPromise = null; throw e; });
+    return sysPromise;
+  }
+
+  function ask(question) {
+    if (mode !== "proxy" || !cfg.endpoint) return Promise.resolve({ ok: false, text: MSG.off });
+    var hist = state.msgs.filter(function (m) { return !m.greet; }).slice(0, -1).slice(-8)
+      .map(function (m) { return { role: m.role === "me" ? "user" : "assistant", content: m.text }; });
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, cfg.timeoutMs || 20000);
+    return loadSystem().then(function (system) {
+      return fetch(cfg.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ version: 1, system: system, history: hist, question: question }) });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    }).then(function (j) {
+      if (!j || typeof j.answer !== "string" || !j.answer.trim()) return { ok: false, text: MSG.bad };
+      return { ok: true, text: j.answer.trim().slice(0, 800) };
+    }).catch(function (e) {
+      return { ok: false, text: e && e.name === "AbortError" ? MSG.timeout : MSG.fail };
+    }).then(function (res) { clearTimeout(timer); return res; });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = input.value.trim();
+    if (!q || busy) return;
+    input.value = "";
+    addMsg("me", q);
+    busy = true; send.disabled = true;
+    var w = document.createElement("div");
+    w.className = "oc-b bot wait"; w.setAttribute("role", "status");
+    w.innerHTML = "생각하는 중…<i></i><i></i><i></i>";
+    log.appendChild(w); log.scrollTop = log.scrollHeight;
+    ask(q).then(function (res) {
+      w.remove();
+      addMsg("bot", res.text);
+      busy = false; send.disabled = false; input.focus();
+    });
+  });
+
+  fab.addEventListener("click", function () { setOpen(!state.open, true); });
+  closeBtn.addEventListener("click", function () { setOpen(false, true); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.open) setOpen(false, true); });
+
+  // 이전 화면에서 열어 두었다면 그대로 이어서 보여 줍니다.
+  state.msgs.forEach(function (m) { bubble(m.role, m.text); });
+  if (state.open) setOpen(true, false);
+})();
