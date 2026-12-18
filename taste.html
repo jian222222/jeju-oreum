@@ -109,6 +109,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="auth.js" data-gate></script>
 <script src="ai.js"></script>
 <script>
   // 추천에 쓰는 오름 데이터입니다. oreums.json과 같은 내용을 넣어 두었습니다.
@@ -321,6 +322,8 @@
     const sum = `<div class="sum">${cond.map(esc).join(" · ")}</div>`;
     shownCond = "조건: " + cond.join(" · ");
     shown = list.map(r => ({ name: r.o.name, reason: r.parts.join(" · "), min: r.o.climbMinutes, diff: r.o.difficulty }));
+    // 로그인하고 쓰는 경우에만 서버에 기록합니다(로그인 없이 쓰면 아무것도 보내지 않음).
+    if (list.length && window.JejuAuth && JejuAuth.mode() === "user") JejuAuth.saveRecord({ cond: shownCond, picks: shown.map(s => s.name) });
     const home = `<a class="ghost home" href="index.html">홈으로 가기</a>`;
     if (!list.length) {
       const n = lastStat.n;

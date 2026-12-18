@@ -38,3 +38,8 @@ Thumbs.db
 desktop.ini
 *.log
 *.tmp
+
+# 가입자 정보·기록(서버가 만드는 JSON). 절대 올리지 않습니다.
+server/data/
+users.json
+records.json

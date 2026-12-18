@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 기록 — 제주 길잡이</title>
+<style>
+  :root { --teal:#1F7A8C; --teal-d:#14506b; --orange:#E07A1F; --ink:#1F2933; --mist:#F4F7F8; --line:#d5dde0; --sub:#52606d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--mist); color:var(--ink); font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; line-height:1.6; word-break:keep-all; }
+  .app { max-width:480px; margin:0 auto; min-height:100vh; padding:20px 18px 90px; display:flex; flex-direction:column; gap:12px; }
+  a { color:var(--teal-d); font-weight:700; }
+  h1 { margin:6px 0 0; font-size:1.5rem; }
+  .rec { padding:14px 16px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:12px; }
+  .rec time { color:var(--sub); font-size:.85rem; }
+  .rec .c { margin:2px 0; font-weight:700; }
+  .rec .p { margin:0; }
+  .msg { color:var(--sub); }
+  .go { display:block; text-align:center; min-height:52px; line-height:52px; border-radius:14px; background:var(--orange); color:var(--ink); text-decoration:none; font-weight:800; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div><a href="taste.html">‹ 취향 입력으로</a></div>
+  <h1>내 기록</h1>
+  <p class="msg" id="msg" role="status">불러오는 중…</p>
+  <div id="list"></div>
+  <a class="go" href="taste.html">오름 추천 받으러 가기</a>
+</main>
+<script src="config.js"></script>
+<script src="auth.js" data-gate></script>
+<script>
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  if (JejuAuth.mode() !== "user") {
+    $("msg").innerHTML = "기록은 로그인하고 쓸 때만 남아요. <a href=\"login.html?next=history.html\">로그인하기</a>";
+  } else {
+    JejuAuth.records().then(function (r) {
+      if (!r.ok) { $("msg").innerHTML = esc(JejuAuth.message(r.error)) + " <a href=\"login.html?next=history.html\">로그인하기</a>"; return; }
+      if (!r.records.length) { $("msg").textContent = "아직 기록이 없어요. 추천을 받으면 여기에 남아요."; return; }
+      $("msg").textContent = "최근 " + r.records.length + "건이에요.";
+      $("list").innerHTML = r.records.map(function (x) {
+        var d = new Date(x.at), t = isNaN(d) ? "" : d.toLocaleString("ko-KR");
+        return '<div class="rec" style="margin-bottom:10px"><time>' + esc(t) + '</time><p class="c">' + esc(x.cond) + '</p><p class="p">' + x.picks.map(esc).join(" · ") + '</p></div>';
+      }).join("");
+    });
+  }
+</script>
+</body>
+</html>
