@@ -45,6 +45,14 @@
     ".oc-b.wait i:nth-child(2){animation-delay:.2s}.oc-b.wait i:nth-child(3){animation-delay:.4s}",
     "@keyframes oc-bl{0%,100%{opacity:.25}50%{opacity:1}}",
     "@media (prefers-reduced-motion:reduce){.oc-b.wait i{animation:none;opacity:.7}}",
+    ".oc-course{align-self:stretch;display:flex;flex-direction:column;gap:8px}",
+    ".oc-sum{font-size:.88rem;color:#14506b;background:#e3f1f4;border-radius:10px;padding:7px 10px;font-weight:700}",
+    ".oc-card{display:flex;gap:10px;background:#fff;border:1px solid #d5dde0;border-left:4px solid #1F7A8C;border-radius:12px;padding:10px 12px}",
+    ".oc-n{flex:none;width:26px;height:26px;border-radius:50%;background:#1F7A8C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}",
+    ".oc-cb strong{font-size:1rem}.oc-meta{font-size:.85rem;color:#52606d;margin-top:2px}.oc-why{font-size:.92rem;margin-top:4px}",
+    ".oc-act{display:flex;gap:8px}.oc-act button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}",
+    ".oc-ok{border:0;background:#E07A1F;color:#1F2933}.oc-ch{border:2px solid #1F7A8C;background:#fff;color:#14506b}",
+    ".oc-done{flex:1;text-align:center;padding:10px;border-radius:12px;background:#e3f1f4;color:#14506b;font-weight:700}",
     "#oc-form{display:flex;gap:8px;padding:10px;border-top:1px solid #d5dde0;background:#fff}",
     "#oc-input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:2px solid #d5dde0;border-radius:12px;font:inherit;font-size:1rem;color:#1F2933}",
     "#oc-input:focus{outline:none;border-color:#1F7A8C}",
@@ -87,10 +95,83 @@
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     return d;
   }
-  function addMsg(role, text, greet) {
-    state.msgs.push({ role: role, text: text, greet: !!greet });
+  function addMsg(role, text, greet, course) {
+    var m = { role: role, text: text, greet: !!greet };
+    if (course) m.course = course;
+    state.msgs.push(m);
     if (state.msgs.length > 40) state.msgs.splice(0, state.msgs.length - 40);
-    save(); return bubble(role, text);
+    save(); return show(m);
+  }
+
+  // ---- 코스 카드 ----
+  var dataP = null;
+  function loadData() {
+    if (dataP) return dataP;
+    dataP = fetch(cfg.dataPath || "oreums.json", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (j) { return j.oreums || []; }).catch(function () { dataP = null; return []; });
+    return dataP;
+  }
+  // AI가 준 코스를 저장된 오름 정보로 다시 확인해서 카드로 만듭니다. 시간·난이도는 AI가 아니라 저장된 값을 쓰고, '확인 필요' 값은 값 대신 '확인 필요'라고 적습니다.
+  function buildCourse(raw, list) {
+    if (!raw || !Array.isArray(raw.stops)) return null;
+    var stops = [];
+    raw.stops.slice(0, 3).forEach(function (s) {
+      var o = list.filter(function (x) { return s && x.name === s.name; })[0];
+      if (!o) return;
+      var f = (o.verify && o.verify.fields) || [];
+      stops.push({
+        order: stops.length + 1, name: o.name,
+        minutes: f.indexOf("climbMinutes") >= 0 ? null : o.climbMinutes,
+        difficulty: f.indexOf("difficulty") >= 0 ? null : o.difficulty,
+        reason: String(s.reason || "").slice(0, 80)
+      });
+    });
+    if (!stops.length) return null;
+    return { summary: String(raw.summary || "").slice(0, 60), stops: stops };
+  }
+  function lastCourseMsg() {
+    for (var i = state.msgs.length - 1; i >= 0; i--) if (state.msgs[i].course) return state.msgs[i];
+    return null;
+  }
+  function courseEl(m) {
+    var c = m.course, w = document.createElement("div");
+    w.className = "oc-course";
+    if (c.summary) { var s = document.createElement("div"); s.className = "oc-sum"; s.textContent = "내 조건: " + c.summary; w.appendChild(s); }
+    c.stops.forEach(function (p) {
+      var d = document.createElement("div"); d.className = "oc-card";
+      var n = document.createElement("span"); n.className = "oc-n"; n.textContent = p.order;
+      var b = document.createElement("div"); b.className = "oc-cb";
+      var t = document.createElement("strong"); t.textContent = p.name;
+      var meta = document.createElement("div"); meta.className = "oc-meta";
+      meta.textContent = "오르는 시간 " + (p.minutes == null ? "확인 필요" : "약 " + p.minutes + "분") + " · 난이도 " + (p.difficulty == null ? "확인 필요" : p.difficulty);
+      var r = document.createElement("div"); r.className = "oc-why"; r.textContent = p.reason;
+      b.appendChild(t); b.appendChild(meta); b.appendChild(r);
+      d.appendChild(n); d.appendChild(b); w.appendChild(d);
+    });
+    var act = document.createElement("div"); act.className = "oc-act";
+    if (m.done) { act.innerHTML = '<span class="oc-done">이 코스로 정했어요</span>'; }
+    else if (lastCourseMsg() === m) {
+      var ok = document.createElement("button"); ok.type = "button"; ok.className = "oc-ok"; ok.textContent = "이 코스로 정하기";
+      var ch = document.createElement("button"); ch.type = "button"; ch.className = "oc-ch"; ch.textContent = "조건 바꾸기";
+      ok.addEventListener("click", function () {
+        m.done = true; save();
+        act.innerHTML = '<span class="oc-done">이 코스로 정했어요</span>';
+        addMsg("bot", "이 코스로 정했어요. 순서대로 걸어 보세요.");
+      });
+      ch.addEventListener("click", function () { sendQuestion("조건을 바꾸고 싶어요"); });
+      act.appendChild(ok); act.appendChild(ch);
+    } else return w;
+    w.appendChild(act);
+    return w;
+  }
+  function show(m) {
+    var el = bubble(m.role, m.text);
+    if (m.course) {
+      // 새 코스가 나오면 이전 코스의 버튼은 지웁니다.
+      [].forEach.call(log.querySelectorAll(".oc-act"), function (a) { a.remove(); });
+      log.appendChild(courseEl(m)); log.scrollTop = log.scrollHeight;
+    }
+    return el;
   }
 
   function setOpen(open, focus) {
@@ -129,7 +210,9 @@
       return r.json();
     }).then(function (j) {
       if (!j || typeof j.answer !== "string" || !j.answer.trim()) return { ok: false, text: MSG.bad };
-      return { ok: true, text: j.answer.trim().slice(0, 800) };
+      var res = { ok: true, text: j.answer.trim().slice(0, 800) };
+      if (!j.course) return res;
+      return loadData().then(function (list) { res.course = buildCourse(j.course, list); return res; });
     }).catch(function (e) {
       return { ok: false, text: e && e.name === "AbortError" ? MSG.timeout : MSG.fail };
     }).then(function (res) { clearTimeout(timer); return res; });
@@ -138,8 +221,11 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var q = input.value.trim();
-    if (!q || busy) return;
     input.value = "";
+    sendQuestion(q);
+  });
+  function sendQuestion(q) {
+    if (!q || busy) return;
     addMsg("me", q);
     busy = true; send.disabled = true;
     var w = document.createElement("div");
@@ -148,16 +234,16 @@
     log.appendChild(w); log.scrollTop = log.scrollHeight;
     ask(q).then(function (res) {
       w.remove();
-      addMsg("bot", res.text);
+      addMsg("bot", res.text, false, res.course);
       busy = false; send.disabled = false; input.focus();
     });
-  });
+  }
 
   fab.addEventListener("click", function () { setOpen(!state.open, true); });
   closeBtn.addEventListener("click", function () { setOpen(false, true); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.open) setOpen(false, true); });
 
   // 이전 화면에서 열어 두었다면 그대로 이어서 보여 줍니다.
-  state.msgs.forEach(function (m) { bubble(m.role, m.text); });
+  state.msgs.forEach(function (m) { if (m.course) { bubble(m.role, m.text); log.appendChild(courseEl(m)); } else bubble(m.role, m.text); });
   if (state.open) setOpen(true, false);
 })();
