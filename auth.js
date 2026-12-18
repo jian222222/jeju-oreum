@@ -30,18 +30,20 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "bad_request" }; }); })
       .catch(function () { return { ok: false, error: "network" }; });
   }
-  function enter(res) { if (res && res.ok && res.token) save({ mode: "user", id: res.id, token: res.token }); return res; }
+  // 사람이 바뀔 때 오름 도우미 대화(이 탭에 남아 있는 것)도 함께 지워서 다음 사람에게 보이지 않게 합니다.
+  function clearChat() { try { sessionStorage.removeItem("jeju-oreum-chat"); } catch (e) {} }
+  function enter(res) { if (res && res.ok && res.token) { clearChat(); save({ mode: "user", id: res.id, token: res.token }); } return res; }
 
   var A = {
     available: cfg.mode === "server",
     mode: function () { var s = load(); return s && s.mode || null; },
     id: function () { var s = load(); return s && s.id || null; },
     message: function (code) { return ERR[code] || "처리하지 못했어요. 잠시 뒤에 다시 해 주세요."; },
-    startGuest: function () { save({ mode: "guest" }); },
+    startGuest: function () { clearChat(); save({ mode: "guest" }); },
     signup: function (id, pw) { return api("/api/signup", "POST", { id: id, password: pw }).then(enter); },
     login: function (id, pw) { return api("/api/login", "POST", { id: id, password: pw }).then(enter); },
-    logout: function () { return api("/api/logout", "POST").then(function () { save(null); }); },
-    reset: function () { save(null); },
+    logout: function () { return api("/api/logout", "POST").then(function () { clearChat(); save(null); }); },
+    reset: function () { clearChat(); save(null); },
     // 로그인한 사람만 서버에 기록합니다. 로그인 없이 쓰면 아무것도 보내지 않습니다.
     saveRecord: function (rec) {
       if (A.mode() !== "user") return Promise.resolve({ ok: false, error: "guest" });
